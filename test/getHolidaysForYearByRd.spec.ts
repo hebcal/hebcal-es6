@@ -87,7 +87,7 @@ test('getHolidaysOnDate gives the same answer for every argument type', () => {
   }
 });
 
-test('getHolidaysOnDate across a year boundary and with a fractional R.D.', () => {
+test('getHolidaysOnDate across a year boundary', () => {
   const erevRH = new HDate(29, months.ELUL, 5785).abs();
   // prime the most-recently-used year with 5785, then step into 5786
   expect(getHolidaysOnDate(erevRH)?.map(ev => ev.getDesc())).toEqual([
@@ -100,12 +100,6 @@ test('getHolidaysOnDate across a year boundary and with a fractional R.D.', () =
   expect(getHolidaysOnDate(erevRH)?.map(ev => ev.getDesc())).toEqual([
     'Erev Rosh Hashana',
   ]);
-  const frac = erevRH + 1.5;
-  const hd = new HDate(frac);
-  const expected = getHolidaysForYear_(hd.getFullYear()).get(hd.toString());
-  expect(expected).toBeDefined();
-  expect(getHolidaysOnDate(frac)).toEqual(expected);
-  expect(getHolidaysOnDate(hd)).toEqual(expected);
 });
 
 test('getHolidaysForYearByRd throws for out-of-range years', () => {

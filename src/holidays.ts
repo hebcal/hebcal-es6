@@ -58,7 +58,6 @@ export function getHolidaysOnDate(
   const last = lastEntry;
   if (
     typeof date === 'number' &&
-    Number.isInteger(date) &&
     last !== undefined &&
     date >= last.startAbs &&
     date <= last.endAbs
@@ -69,7 +68,7 @@ export function getHolidaysOnDate(
     entry = last;
   } else {
     const hd = HDate.isHDate(date) ? date : new HDate(date);
-    abs = hdateToAbs(hd);
+    abs = hd.abs();
     entry = getYearEntry(hd.getFullYear());
   }
   const events = entry.map.get(abs);
@@ -78,17 +77,6 @@ export function getHolidaysOnDate(
     return events;
   }
   return events.filter(ev => ev.observedIn(il));
-}
-
-/**
- * Integer R.D. day number for `hd`. An `HDate` built from a fractional
- * number keeps the fraction in `abs()`, so normalize via its Hebrew date.
- */
-function hdateToAbs(hd: HDate): number {
-  const abs = hd.abs();
-  return Number.isInteger(abs)
-    ? abs
-    : HDate.hebrew2abs(hd.getFullYear(), hd.getMonth(), hd.getDate());
 }
 
 const {
