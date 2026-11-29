@@ -1,4 +1,4 @@
-import {HDate, months} from '@hebcal/hdate';
+import {daysInMonth, HDate, isLeapYear, months, monthsInYear} from '@hebcal/hdate';
 import {dateYomHaZikaron} from './modern.js';
 
 function range(start: number, end: number): readonly number[] {
@@ -82,8 +82,8 @@ type TachanunYear = {
 };
 
 function tachanunYear(year: number, il: boolean): TachanunYear {
-  const leap = HDate.isLeapYear(year);
-  const monthsInYear = HDate.monthsInYear(year);
+  const leap = isLeapYear(year);
+  const numMonths = monthsInYear(year);
   let av9dt = new HDate(9, months.AV, year);
   if (av9dt.getDay() === 6) {
     av9dt = av9dt.next();
@@ -96,13 +96,13 @@ function tachanunYear(year: number, il: boolean): TachanunYear {
     new HDate(2, months.TISHREI, year), // Rosh Hashana II
   ].concat(
     // Rosh Chodesh - 1st of every month. Also includes RH day 1 (1 Tishrei)
-    range(1, monthsInYear).map(month => new HDate(1, month, year)),
+    range(1, numMonths).map(month => new HDate(1, month, year)),
     // Rosh Chodesh - 30th of months that have one
-    range(1, monthsInYear)
-      .filter(month => HDate.daysInMonth(month, year) === 30)
+    range(1, numMonths)
+      .filter(month => daysInMonth(month, year) === 30)
       .map(month => new HDate(30, month, year)),
     // entire month of Nisan
-    range(1, HDate.daysInMonth(months.NISAN, year)).map(
+    range(1, daysInMonth(months.NISAN, year)).map(
       mday => new HDate(mday, months.NISAN, year)
     ),
     new HDate(18, months.IYYAR, year), // Lag BaOmer

@@ -1,5 +1,12 @@
 import {Locale} from './locale.js';
-import {abs2greg, HDate, months} from '@hebcal/hdate';
+import {
+  abs2greg,
+  getMonthName,
+  HDate,
+  hebrew2abs,
+  months,
+  monthsInYear,
+} from '@hebcal/hdate';
 import {CalOptions, DailyLearningValue} from './CalOptions.js';
 import {
   makeCandleEvent,
@@ -173,10 +180,7 @@ export function calendar(options: CalOptions = {}): Event[] {
  * visit-every-day path; tests use it to check the sparse path against it.
  * @internal
  */
-export function calendarImpl(
-  options: CalOptions,
-  allowSparse: boolean
-): Event[] {
+export function calendarImpl(options: CalOptions, allowSparse: boolean): Event[] {
   options = {...options}; // so we can modify freely
   const hasUserMask = typeof options.mask === 'number';
   // before checkCandleOptions(), because the mask can enable options
@@ -232,21 +236,22 @@ export function calendarImpl(
     // reuse a cached holiday's HDate when the day has one (HDate is
     // immutable); the table is keyed by abs, so its date is this day
     const hd =
-      (abs >= yearStartAbs && abs <= yearEndAbs &&
+      (abs >= yearStartAbs &&
+        abs <= yearEndAbs &&
         holidaysYear!.get(abs)?.[0]?.getDate()) ||
       new HDate(abs);
     const hyear = hd.getFullYear();
     if (hyear !== currentYear) {
       currentYear = hyear;
       holidaysYear = getHolidaysForYearByRd(currentYear);
-      yearStartAbs = HDate.hebrew2abs(hyear, months.TISHREI, 1);
-      yearEndAbs = HDate.hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
+      yearStartAbs = hebrew2abs(hyear, months.TISHREI, 1);
+      yearEndAbs = hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
       if (options.sedrot) {
         sedra = getSedra(currentYear, il);
       }
       if (options.omer) {
-        beginOmer = HDate.hebrew2abs(currentYear, NISAN, 16);
-        endOmer = HDate.hebrew2abs(currentYear, SIVAN, 5);
+        beginOmer = hebrew2abs(currentYear, NISAN, 16);
+        endOmer = hebrew2abs(currentYear, SIVAN, 5);
       }
     }
     const prevEventsLength = evts.length;
@@ -410,8 +415,8 @@ function makeSparseDays(
   for (let hy = startYear; hy <= endYear; hy++) {
     // a year's table may hold days of adjacent years (e.g. Erev Rosh
     // Hashana); calendar() reads each day from its own year's table
-    const lo = Math.max(startAbs, HDate.hebrew2abs(hy, months.TISHREI, 1));
-    const hi = Math.min(endAbs, HDate.hebrew2abs(hy + 1, months.TISHREI, 1) - 1);
+    const lo = Math.max(startAbs, hebrew2abs(hy, months.TISHREI, 1));
+    const hi = Math.min(endAbs, hebrew2abs(hy + 1, months.TISHREI, 1) - 1);
     for (const abs of getHolidaysForYearByRd(hy).keys()) {
       if (abs >= lo && abs <= hi) {
         visit[abs - startAbs] = 1;
@@ -872,12 +877,12 @@ function makeMoladAndMevarchimChodesh(hd: HDate, options: CalOptions): Event[] {
   const hdate = hd.getDate();
   if (hmonth !== ELUL && hdate >= 23 && hdate <= 29) {
     const hyear = hd.getFullYear();
-    const monNext = hmonth === HDate.monthsInYear(hyear) ? NISAN : hmonth + 1;
+    const monNext = hmonth === monthsInYear(hyear) ? NISAN : hmonth + 1;
     if (options.molad) {
       evts.push(new MoladEvent(hd, hyear, monNext, options));
     }
     if (options.shabbatMevarchim) {
-      const nextMonthName = HDate.getMonthName(monNext, hyear);
+      const nextMonthName = getMonthName(monNext, hyear);
       const molad = new Molad(hyear, monNext);
       const memo = molad.render(options.locale, options);
       evts.push(new MevarchimChodeshEvent(hd, nextMonthName, memo, options.locale));

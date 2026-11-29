@@ -1,7 +1,7 @@
 import 'temporal-polyfill/global';
 import {Event, flags} from './event.js';
 import {CalOptions} from './CalOptions.js';
-import {HDate, Locale, pad2} from '@hebcal/hdate';
+import {getMonthName, HDate, Locale, pad2} from '@hebcal/hdate';
 import {reformatTimeStr} from './reformatTimeStr.js';
 import {MoladBase, calculateMolad} from './moladBase.js';
 import {getMoladAsDate} from './moladDate.js';
@@ -117,7 +117,7 @@ export class Molad {
    * for example 'Elul' or 'Cheshvan'.
    */
   getMonthName(): string {
-    return HDate.getMonthName(this.month, this.year);
+    return getMonthName(this.month, this.year);
   }
   /**
    * @returns Day of Week (0=Sunday, 6=Saturday)

@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {HDate, months} from '@hebcal/hdate';
+import {HDate, hebrew2abs, months} from '@hebcal/hdate';
 import {
   getHolidaysForYear_,
   getHolidaysForYearArray,
@@ -42,8 +42,8 @@ test('getHolidaysForYear_ caches its string map', () => {
 /** getHolidaysForYearArray as implemented before the R.D. map */
 function oldHolidaysForYearArray(year: number, il: boolean): HolidayEvent[] {
   const yearMap = getHolidaysForYear_(year);
-  const startAbs = HDate.hebrew2abs(year, months.TISHREI, 1);
-  const endAbs = HDate.hebrew2abs(year + 1, months.TISHREI, 1) - 1;
+  const startAbs = hebrew2abs(year, months.TISHREI, 1);
+  const endAbs = hebrew2abs(year + 1, months.TISHREI, 1) - 1;
   const events: HolidayEvent[] = [];
   for (let absDt = startAbs; absDt <= endAbs; absDt++) {
     const holidays = yearMap.get(new HDate(absDt).toString());

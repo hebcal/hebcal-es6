@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {HDate, isoDateString, months} from '@hebcal/hdate';
+import {HDate, hebrew2abs, isoDateString, months} from '@hebcal/hdate';
 import '../src/locale.js'; // Adds Hebrew and Ashkenazic translations
 import {Sedra} from '../src/sedra.js';
 
@@ -14,8 +14,8 @@ function dt(hd: HDate | null): string {
 
 test('3762', () => {
   const sedra = new Sedra(3762, false);
-  const startAbs = HDate.hebrew2abs(3762, months.TISHREI, 1);
-  const endAbs = HDate.hebrew2abs(3763, months.TISHREI, 1) - 1;
+  const startAbs = hebrew2abs(3762, months.TISHREI, 1);
+  const endAbs = hebrew2abs(3763, months.TISHREI, 1) - 1;
   for (let abs = startAbs; abs <= endAbs; abs++) {
     const hd = new HDate(abs);
     if (hd.getDay() === 6) {
@@ -249,8 +249,8 @@ test('lookupWeekday resolves Monday and Thursday readings for full years', () =>
   for (let year = 5700; year < 5900; year++) {
     for (const il of [false, true]) {
       const sedra = new Sedra(year, il);
-      const startAbs = HDate.hebrew2abs(year, months.TISHREI, 1);
-      const endAbs = HDate.hebrew2abs(year + 1, months.TISHREI, 1) - 1;
+      const startAbs = hebrew2abs(year, months.TISHREI, 1);
+      const endAbs = hebrew2abs(year + 1, months.TISHREI, 1) - 1;
       for (let abs = startAbs; abs <= endAbs; abs++) {
         const hd = new HDate(abs);
         const day = hd.getDay();

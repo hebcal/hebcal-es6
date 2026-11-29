@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {HDate, isoDateString, months} from '@hebcal/hdate';
+import {HDate, hebrew2abs, isoDateString, months} from '@hebcal/hdate';
 import {Sedra} from '../src/sedra.js';
 
 /**
@@ -13,8 +13,8 @@ function dt(hd: HDate): string {
 test('diaspora-5701', () => {
   const hyear = 5701;
   const sedra = new Sedra(hyear, false);
-  const startAbs = HDate.hebrew2abs(hyear, months.TISHREI, 1);
-  const endAbs = HDate.hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
+  const startAbs = hebrew2abs(hyear, months.TISHREI, 1);
+  const endAbs = hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
   const result: Record<string, string[]> = {};
   for (let abs = startAbs; abs <= endAbs; abs++) {
     const hd = new HDate(abs);
@@ -82,8 +82,8 @@ test('diaspora-5701', () => {
 test('diaspora-5779', () => {
   const hyear = 5779;
   const sedra = new Sedra(hyear, false);
-  const startAbs = HDate.hebrew2abs(hyear, months.TISHREI, 1);
-  const endAbs = HDate.hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
+  const startAbs = hebrew2abs(hyear, months.TISHREI, 1);
+  const endAbs = hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
   const result: Record<string, string[]> = {};
   for (let abs = startAbs; abs <= endAbs; abs++) {
     const hd = new HDate(abs);
@@ -155,8 +155,8 @@ test('diaspora-5779', () => {
 test('israel-5745', () => {
   const hyear = 5745;
   const sedra = new Sedra(hyear, true);
-  const startAbs = HDate.hebrew2abs(hyear, months.TISHREI, 1);
-  const endAbs = HDate.hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
+  const startAbs = hebrew2abs(hyear, months.TISHREI, 1);
+  const endAbs = hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
   const result: Record<string, string[]> = {};
   for (let abs = startAbs; abs <= endAbs; abs++) {
     const hd = new HDate(abs);
@@ -224,8 +224,8 @@ test('israel-5745', () => {
 test('israel-5779', () => {
   const hyear = 5779;
   const sedra = new Sedra(hyear, true);
-  const startAbs = HDate.hebrew2abs(hyear, months.TISHREI, 1);
-  const endAbs = HDate.hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
+  const startAbs = hebrew2abs(hyear, months.TISHREI, 1);
+  const endAbs = hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
   const result: Record<string, string[]> = {};
   for (let abs = startAbs; abs <= endAbs; abs++) {
     const hd = new HDate(abs);
@@ -297,8 +297,8 @@ test('israel-5779', () => {
 test('diaspora-bce', () => {
   const hyear = 3333;
   const sedra = new Sedra(hyear, false);
-  const startAbs = HDate.hebrew2abs(hyear, months.TISHREI, 1);
-  const endAbs = HDate.hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
+  const startAbs = hebrew2abs(hyear, months.TISHREI, 1);
+  const endAbs = hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
   const result: Record<string, string[]> = {};
   for (let abs = startAbs; abs <= endAbs; abs++) {
     const hd = new HDate(abs);
@@ -370,8 +370,8 @@ test('diaspora-bce', () => {
 test('israel-bce', () => {
   const hyear = 3333;
   const sedra = new Sedra(hyear, true);
-  const startAbs = HDate.hebrew2abs(hyear, months.TISHREI, 1);
-  const endAbs = HDate.hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
+  const startAbs = hebrew2abs(hyear, months.TISHREI, 1);
+  const endAbs = hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
   const result: Record<string, string[]> = {};
   for (let abs = startAbs; abs <= endAbs; abs++) {
     const hd = new HDate(abs);
@@ -442,8 +442,8 @@ test('israel-bce', () => {
 
 test('year1', () => {
   const sedra = new Sedra(1, true);
-  const startAbs = HDate.hebrew2abs(1, months.TISHREI, 1);
-  const endAbs = HDate.hebrew2abs(1, months.CHESHVAN, 29);
+  const startAbs = hebrew2abs(1, months.TISHREI, 1);
+  const endAbs = hebrew2abs(1, months.CHESHVAN, 29);
   const result: Record<string, string> = {};
   for (let abs = startAbs; abs <= endAbs; abs++) {
     const hd = new HDate(abs);
