@@ -24,7 +24,11 @@ import {Sedra, getSedra} from '../src/sedra.js';
 import {Zmanim} from '../src/zmanim.js';
 import {calendar} from '../src/calendar.js';
 import {DailyLearning} from '../src/DailyLearning.js';
-import {getHolidaysOnDate, getHolidaysForYearArray} from '../src/holidays.js';
+import {
+  getHolidaysOnDate,
+  getHolidaysForYearArray,
+  getHolidaysForYearByRd,
+} from '../src/holidays.js';
 import {isAveilut} from '../src/isAveilut.js';
 import {isFastDay} from '../src/isFastDay.js';
 import {parshaYear} from '../src/parshaYear.js';
@@ -153,6 +157,13 @@ test('hebcal.ts + holidays.ts getHolidaysForYearArray() example', () => {
   expect(getHolidaysForYearArray(5784, false)[0].getDesc()).toBe(
     'Rosh Hashana 5784'
   );
+});
+
+test('holidays.ts getHolidaysForYearByRd() example', () => {
+  const map = getHolidaysForYearByRd(5784);
+  const rd = new HDate(15, months.SHVAT, 5784).abs();
+  expect(map.get(rd)?.map(ev => ev.getDesc())).toEqual(['Tu BiShvat']);
+  expect(HebrewCalendar.getHolidaysForYearByRd(5784)).toBe(map);
 });
 
 test('hebcal.ts + holidays.ts getHolidaysOnDate() example', () => {
