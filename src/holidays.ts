@@ -528,7 +528,7 @@ export function getHolidaysForYear_(year: number): HolidayYearMap {
 
 function getYearEntry(year: number): YearEntry {
   const last = lastEntry;
-  if (last !== undefined && last.year === year) {
+  if (last?.year === year) {
     return last;
   }
   const entry = yearCache.get(year) ?? makeYearEntry(year);
