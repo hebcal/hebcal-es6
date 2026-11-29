@@ -438,7 +438,7 @@ test('reformatTimeStr-hour12', () => {
 test('no-rosh-chodesh', () => {
   const events = calendar({year: 2020, noRoshChodesh: true});
   const ev = events.find(ev => ev.getDesc() == 'Rosh Chodesh Sivan');
-  expect(ev).toBe(undefined);
+  expect(ev).toBeUndefined();
 });
 
 // eslint-disable-next-line require-jsdoc
@@ -496,13 +496,13 @@ test('fasts-only', () => {
 test('no-minor-fast', () => {
   const events = calendar({year: 2020, noMinorFast: true});
   const ev = events.find(ev => ev.getDesc() == 'Tzom Gedaliah');
-  expect(ev).toBe(undefined);
+  expect(ev).toBeUndefined();
 });
 
 test('no-modern', () => {
   const events = calendar({year: 2020, noModern: true});
   const ev = events.find(ev => ev.getDesc() == 'Yom HaZikaron');
-  expect(ev).toBe(undefined);
+  expect(ev).toBeUndefined();
 });
 
 test('no-modern-il', () => {
@@ -518,7 +518,7 @@ test('no-modern-il', () => {
     locale: 's',
   });
   const ev = events.find(ev => ev.getDesc() == 'Family Day');
-  expect(ev).toBe(undefined);
+  expect(ev).toBeUndefined();
 });
 
 test('shabbat-mevarchim', () => {
@@ -675,7 +675,7 @@ test('omer-alarm', () => {
   });
   const alarm = events[0].alarm;
   expect(alarm).toBeDefined();
-  expect(alarm instanceof Date).toBe(true);
+  expect(alarm).toBeInstanceOf(Date);
   expect((alarm as Date).toISOString()).toBe('2022-04-26T03:28:34.000Z');
 });
 

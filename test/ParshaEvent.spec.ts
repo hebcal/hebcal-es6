@@ -85,7 +85,7 @@ test('early-ce-url', () => {
     chag: false,
     num: 0,
   });
-  expect(ev2.url()).toBe(undefined);
+  expect(ev2.url()).toBeUndefined();
 });
 
 test('far-future-url', () => {
@@ -102,7 +102,7 @@ test('far-future-url', () => {
   dt.setFullYear(2500);
   parsha.hdate = new HDate(dt);
   const ev2 = new ParshaEvent(parsha);
-  expect(ev2.url()).toBe(undefined);
+  expect(ev2.url()).toBeUndefined();
 });
 
 test('bce-url', () => {
@@ -113,7 +113,7 @@ test('bce-url', () => {
     chag: false,
     num: 0,
   });
-  expect(ev.url()).toBe(undefined);
+  expect(ev.url()).toBeUndefined();
 });
 
 test('throws on invalid constructor args', () => {

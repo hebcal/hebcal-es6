@@ -250,13 +250,13 @@ test('distant-past-url', () => {
   expect(ev.url()).toBe('https://www.hebcal.com/omer/5513/35');
   const hd2 = new HDate(20, 'Iyyar', 5512);
   const ev2 = new OmerEvent(hd2, 35);
-  expect(ev2.url()).toBe(undefined);
+  expect(ev2.url()).toBeUndefined();
   const hd3 = new HDate(20, 'Iyyar', 3860);
   const ev3 = new OmerEvent(hd3, 35);
-  expect(ev3.url()).toBe(undefined);
+  expect(ev3.url()).toBeUndefined();
   const hd4 = new HDate(20, 'Iyyar', 3333);
   const ev4 = new OmerEvent(hd4, 35);
-  expect(ev4.url()).toBe(undefined);
+  expect(ev4.url()).toBeUndefined();
 });
 
 test('far-future-url', () => {
@@ -265,7 +265,7 @@ test('far-future-url', () => {
   expect(ev.url()).toBe('https://www.hebcal.com/omer/6260/35');
   const hd2 = new HDate(20, 'Iyyar', 6261);
   const ev2 = new OmerEvent(hd2, 35);
-  expect(ev2.url()).toBe(undefined);
+  expect(ev2.url()).toBeUndefined();
 });
 
 test('getTodayIs-he', () => {

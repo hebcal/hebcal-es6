@@ -100,7 +100,7 @@ test('basename', () => {
 });
 
 test('url', () => {
-  expect(ev.url()).toBe(undefined);
+  expect(ev.url()).toBeUndefined();
 });
 
 test('observedInIsrael', () => {

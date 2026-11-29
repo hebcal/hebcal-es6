@@ -24,11 +24,11 @@ test('getHolidaysOnDate', () => {
     const desc = item.desc;
     const ev = getHolidaysOnDate(dt);
     if (typeof desc === 'undefined') {
-      expect(ev).toBe(undefined);
+      expect(ev).toBeUndefined();
     } else {
       expect(Array.isArray(ev)).toBe(true);
       const events = ev as Event[];
-      expect(events[0] instanceof Event).toBe(true);
+      expect(events[0]).toBeInstanceOf(Event);
       const d = events.map(e => e.getDesc());
       expect(d).toEqual(desc);
     }
@@ -83,13 +83,13 @@ test('getHolidaysOnDate-neg-cacheHit', () => {
   const ev1 = getHolidaysOnDate(hd, false);
   const ev2 = getHolidaysOnDate(hd, false);
   const ev3 = getHolidaysOnDate(hd.greg(), false);
-  expect(ev1).toBe(undefined);
-  expect(ev2).toBe(undefined);
-  expect(ev3).toBe(undefined);
+  expect(ev1).toBeUndefined();
+  expect(ev2).toBeUndefined();
+  expect(ev3).toBeUndefined();
 });
 
 test('getHolidaysOnDate does not include Mevarchim Chodesh', () => {
   // {date: '2011-05-28', desc: 'Shabbat Mevarchim Chodesh Sivan'}
   const events = getHolidaysOnDate(new Date(2011, 4, 28), false);
-  expect(events).toBe(undefined);
+  expect(events).toBeUndefined();
 });

@@ -871,8 +871,8 @@ test('visibleSunrise/visibleSunset Invalid Date in polar regions', () => {
   const gloc = new GeoLocation(null, 69.65, 18.96, 0, 'Europe/Oslo');
   for (const ds of ['2020-12-21', '2020-06-21']) {
     const zman = new Zmanim(gloc, new Date(ds + 'T12:00:00'), false);
-    expect(Number.isNaN(zman.visibleSunrise(0).getTime())).toBe(true);
-    expect(Number.isNaN(zman.visibleSunset(0).getTime())).toBe(true);
+    expect(zman.visibleSunrise(0).getTime()).toBeNaN();
+    expect(zman.visibleSunset(0).getTime()).toBeNaN();
   }
 });
 

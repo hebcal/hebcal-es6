@@ -35,13 +35,13 @@ test('lookup', () => {
 
 test('lookup-notfound', () => {
   const city = Location.lookup('**does not exist**');
-  expect(city).toBe(undefined);
+  expect(city).toBeUndefined();
 });
 
 test('Location.addLocation', () => {
   const cityName = "Ra'anana";
   const missing = Location.lookup(cityName);
-  expect(missing).toBe(undefined);
+  expect(missing).toBeUndefined();
   const success = Location.addLocation(
     cityName,
     new Location(
@@ -162,10 +162,10 @@ test('legacyTzToTzid', () => {
   expect(Location.legacyTzToTzid(-1, 'eu')).toBe('Atlantic/Azores');
   expect(Location.legacyTzToTzid(-3, 'none')).toBe('Etc/GMT-3');
   expect(Location.legacyTzToTzid(3, 'none')).toBe('Etc/GMT+3');
-  expect(Location.legacyTzToTzid(9, 'usa')).toBe(undefined);
-  expect(Location.legacyTzToTzid(9, 'eu')).toBe(undefined);
-  expect(Location.legacyTzToTzid(9, 'israel')).toBe(undefined);
-  expect(Location.legacyTzToTzid(9, 'bogus')).toBe(undefined);
+  expect(Location.legacyTzToTzid(9, 'usa')).toBeUndefined();
+  expect(Location.legacyTzToTzid(9, 'eu')).toBeUndefined();
+  expect(Location.legacyTzToTzid(9, 'israel')).toBeUndefined();
+  expect(Location.legacyTzToTzid(9, 'bogus')).toBeUndefined();
 });
 
 test('shortName', () => {

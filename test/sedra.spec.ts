@@ -199,8 +199,8 @@ test('complete-incomplete-types', () => {
   for (const year of years) {
     const sedraDiaspora = new Sedra(year, false);
     const sedraIL = new Sedra(year, true);
-    expect(sedraDiaspora.find(0)).not.toEqual(null);
-    expect(sedraIL.find(0)).not.toEqual(null);
+    expect(sedraDiaspora.find(0)).not.toBeNull();
+    expect(sedraIL.find(0)).not.toBeNull();
   }
 });
 

@@ -56,7 +56,7 @@ test('basename-and-url', () => {
   expect(mvch.getDesc()).toBe('Shabbat Mevarchim Chodesh Tevet');
   expect(mvch.render('en')).toBe('Shabbat Mevarchim Chodesh Tevet');
   expect(mvch.renderBrief('en')).toBe('Mevarchim Chodesh Tevet');
-  expect(mvch.url()).toBe(undefined);
+  expect(mvch.url()).toBeUndefined();
 });
 
 test('observedInIsrael and url contains ?i=on', () => {
@@ -226,11 +226,11 @@ test('early-ce-url', () => {
   expect(ev.url()).toBe('https://www.hebcal.com/holidays/yom-kippur-1752');
   const dt = new Date(1751, 8, 12);
   const ev2 = new HolidayEvent(new HDate(dt), 'Yom Kippur');
-  expect(ev2.url()).toBe(undefined);
+  expect(ev2.url()).toBeUndefined();
   const dt3 = new Date(100, 8, 30);
   dt3.setFullYear(100);
   const ev3 = new HolidayEvent(new HDate(dt3), 'Yom Kippur');
-  expect(ev3.url()).toBe(undefined);
+  expect(ev3.url()).toBeUndefined();
 });
 
 test('far-future-url', () => {
@@ -239,7 +239,7 @@ test('far-future-url', () => {
   expect(ev.url()).toBe('https://www.hebcal.com/holidays/yom-kippur-2499');
   dt.setFullYear(2500);
   const ev2 = new HolidayEvent(new HDate(dt), 'Yom Kippur');
-  expect(ev2.url()).toBe(undefined);
+  expect(ev2.url()).toBeUndefined();
 });
 
 test('bce-url', () => {

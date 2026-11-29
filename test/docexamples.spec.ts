@@ -404,7 +404,7 @@ test('sedra.ts find() example', () => {
   expect(sedra.find(1)?.toString()).toBe('6 Cheshvan 5784');
   expect(sedra.find('Matot-Masei')?.toString()).toBe('28 Tamuz 5784');
   expect(sedra.find(['Matot', 'Masei'])?.toString()).toBe('28 Tamuz 5784');
-  expect(sedra.find('Matot')).toBe(null);
+  expect(sedra.find('Matot')).toBeNull();
 });
 
 test('sedra.ts findContaining() example', () => {
@@ -431,7 +431,7 @@ test('sedra.ts lookupWeekday() example', () => {
   expect(sedra.lookupWeekday(new HDate(8, months.CHESHVAN, 5784))?.parsha).toEqual([
     'Lech-Lecha',
   ]);
-  expect(sedra.lookupWeekday(new HDate(9, months.CHESHVAN, 5784))).toBe(undefined);
+  expect(sedra.lookupWeekday(new HDate(9, months.CHESHVAN, 5784))).toBeUndefined();
   expect(sedra.lookupWeekday(new HDate(17, months.NISAN, 5784))?.parsha).toEqual([
     'Achrei Mot',
   ]);
@@ -618,10 +618,10 @@ test('README: 0th birthday exists, 0th yahrzeit does not', () => {
   expect(HebrewCalendar.getBirthdayOrAnniversary(5774, dt)?.toString()).toBe(
     '30 Adar I 5774'
   );
-  expect(HebrewCalendar.getYahrzeit(5774, dt)).toBe(undefined);
+  expect(HebrewCalendar.getYahrzeit(5774, dt)).toBeUndefined();
   // before the original year: both undefined
-  expect(HebrewCalendar.getBirthdayOrAnniversary(5773, dt)).toBe(undefined);
-  expect(HebrewCalendar.getYahrzeit(5773, dt)).toBe(undefined);
+  expect(HebrewCalendar.getBirthdayOrAnniversary(5773, dt)).toBeUndefined();
+  expect(HebrewCalendar.getYahrzeit(5773, dt)).toBeUndefined();
 });
 
 test('README: Temporal-returning zmanim yield null, Date-returning yield Invalid Date', () => {
@@ -635,8 +635,8 @@ test('README: Temporal-returning zmanim yield null, Date-returning yield Invalid
     'NO'
   );
   const z = new Zmanim(svalbard, new HDate(new Date(2024, 5, 21)), false);
-  expect(Number.isNaN(z.tzeit().getTime())).toBe(true); // Date => Invalid Date
-  expect(z.tzeit72()).toBe(null); // Temporal => null
+  expect(z.tzeit().getTime()).toBeNaN(); // Date => Invalid Date
+  expect(z.tzeit72()).toBeNull(); // Temporal => null
 });
 
 test('README: yerushalmi alias resolves to the registered calendar name', () => {
@@ -692,7 +692,7 @@ test('README: yahrzeit/birthdayOrAnniversary standalone functions', () => {
   expect(yahrzeit(5785, dt)?.toString()).toBe("30 Sh'vat 5785");
   // 0th birthday exists; 0th yahrzeit does not
   expect(birthdayOrAnniversary(5774, dt)?.toString()).toBe('30 Adar I 5774');
-  expect(yahrzeit(5774, dt)).toBe(undefined);
+  expect(yahrzeit(5774, dt)).toBeUndefined();
   // the HebrewCalendar statics are thin wrappers over exactly these
   expect(HebrewCalendar.getBirthdayOrAnniversary(5785, dt)?.toString()).toBe(
     birthdayOrAnniversary(5785, dt)?.toString()

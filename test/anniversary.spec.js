@@ -129,13 +129,13 @@ test('birthday', () => {
 
 test('before-original', () => {
   let hd = HebrewCalendar.getYahrzeit(5769, new Date(2008, 10, 13));
-  expect(hd).toBe(undefined); // Hebrew year 5769 occurs on or before original date in 5769
+  expect(hd).toBeUndefined(); // Hebrew year 5769 occurs on or before original date in 5769
 
   hd = HebrewCalendar.getYahrzeit(5770, new Date(2008, 10, 13));
   expect(hd.getFullYear()).toBe(5770);
 
   hd = HebrewCalendar.getBirthdayOrAnniversary(5778, new Date(2018, 11, 13));
-  expect(hd).toBe(undefined); // Hebrew year 5778 occurs before original date in 5779
+  expect(hd).toBeUndefined(); // Hebrew year 5778 occurs before original date in 5779
 
   hd = HebrewCalendar.getBirthdayOrAnniversary(5780, new Date(2018, 11, 13));
   expect(hd.getFullYear()).toBe(5780);
