@@ -165,6 +165,18 @@ import {DEG_7_POINT_083, DEG_8_POINT_5} from './zenith.js';
  * }
  */
 export function calendar(options: CalOptions = {}): Event[] {
+  return calendarImpl(options, true);
+}
+
+/**
+ * Implementation of {@link calendar}. `allowSparse=false` forces the
+ * visit-every-day path; tests use it to check the sparse path against it.
+ * @internal
+ */
+export function calendarImpl(
+  options: CalOptions,
+  allowSparse: boolean
+): Event[] {
   options = {...options}; // so we can modify freely
   const hasUserMask = typeof options.mask === 'number';
   // before checkCandleOptions(), because the mask can enable options
@@ -194,6 +206,8 @@ export function calendar(options: CalOptions = {}): Event[] {
   let beginOmer = -1;
   let endOmer = -1;
   let currentYear = -1;
+  let yearStartAbs = 0;
+  let yearEndAbs = -1;
   let kiddushLevanaMonth = -1;
   let kiddushLevanaEv: KiddushLevanaEvent | undefined;
   const startAndEnd = getStartAndEnd(options);
@@ -207,12 +221,26 @@ export function calendar(options: CalOptions = {}): Event[] {
     options.sedrot = false;
     options.dailyLearning = {};
   }
+  const visit =
+    allowSparse && !needsEveryDay(options)
+      ? makeSparseDays(startAbs, endAbs, options)
+      : undefined;
   for (let abs = startAbs; abs <= endAbs; abs++) {
-    const hd = new HDate(abs);
+    if (visit !== undefined && visit[abs - startAbs] === 0) {
+      continue;
+    }
+    // reuse a cached holiday's HDate when the day has one (HDate is
+    // immutable); the table is keyed by abs, so its date is this day
+    const hd =
+      (abs >= yearStartAbs && abs <= yearEndAbs &&
+        holidaysYear!.get(abs)?.[0]?.getDate()) ||
+      new HDate(abs);
     const hyear = hd.getFullYear();
     if (hyear !== currentYear) {
       currentYear = hyear;
       holidaysYear = getHolidaysForYearByRd(currentYear);
+      yearStartAbs = HDate.hebrew2abs(hyear, months.TISHREI, 1);
+      yearEndAbs = HDate.hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
       if (options.sedrot) {
         sedra = getSedra(currentYear, il);
       }
@@ -338,6 +366,66 @@ export function calendar(options: CalOptions = {}): Event[] {
 
 const FRI = 5;
 const SAT = 6;
+
+/**
+ * True when some option can add an event on a day that has no holiday
+ * (or, for molad/Shabbat Mevarchim, on a Saturday). Otherwise calendar()
+ * only needs to visit the days returned by {@link makeSparseDays}, and
+ * produces identical output: it runs the same per-day code on those days.
+ */
+function needsEveryDay(options: CalOptions): boolean {
+  if (
+    options.candlelighting ||
+    options.sedrot ||
+    options.omer ||
+    options.addHebrewDates ||
+    options.addHebrewDatesForEvents ||
+    options.kiddushLevanaMaharil ||
+    options.yizkor
+  ) {
+    return true;
+  }
+  const dailyLearning = options.dailyLearning;
+  return (
+    typeof dailyLearning === 'object' &&
+    dailyLearning !== null &&
+    Object.values(dailyLearning).some(Boolean)
+  );
+}
+
+/**
+ * Marks (with 1) each day in `[startAbs, endAbs]` that has an entry in its
+ * Hebrew year's holiday table, plus every Saturday when molad or Shabbat
+ * Mevarchim is requested. Holiday tables are cached per Hebrew year, so this
+ * skips constructing an `HDate` for the ~3/4 of days with nothing on them.
+ */
+function makeSparseDays(
+  startAbs: number,
+  endAbs: number,
+  options: CalOptions
+): Uint8Array {
+  const visit = new Uint8Array(endAbs - startAbs + 1);
+  const startYear = new HDate(startAbs).getFullYear();
+  const endYear = new HDate(endAbs).getFullYear();
+  for (let hy = startYear; hy <= endYear; hy++) {
+    // a year's table may hold days of adjacent years (e.g. Erev Rosh
+    // Hashana); calendar() reads each day from its own year's table
+    const lo = Math.max(startAbs, HDate.hebrew2abs(hy, months.TISHREI, 1));
+    const hi = Math.min(endAbs, HDate.hebrew2abs(hy + 1, months.TISHREI, 1) - 1);
+    for (const abs of getHolidaysForYearByRd(hy).keys()) {
+      if (abs >= lo && abs <= hi) {
+        visit[abs - startAbs] = 1;
+      }
+    }
+  }
+  if (options.molad || options.shabbatMevarchim) {
+    const firstSat = HDate.dayOnOrBefore(SAT, startAbs + 6);
+    for (let abs = firstSat; abs <= endAbs; abs += 7) {
+      visit[abs - startAbs] = 1;
+    }
+  }
+  return visit;
+}
 
 const {NISAN, SIVAN, ELUL} = months;
 

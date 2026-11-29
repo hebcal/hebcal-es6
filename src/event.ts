@@ -77,10 +77,14 @@ export type FlagName = keyof typeof flags;
 const flagEntries = Object.entries(flags) as [FlagName, number][];
 
 function flagBit(name: FlagName): number {
-  if (!Object.hasOwn(flags, name)) {
+  // No Object.prototype property is a number, so this rejects 'toString'
+  // and friends as well as Object.hasOwn() would, but is cheaper in the
+  // hasFlag() calls on calendar()'s hot path.
+  const bit: unknown = flags[name];
+  if (typeof bit !== 'number') {
     throw new RangeError(`Unknown flag name: ${String(name)}`);
   }
-  return flags[name];
+  return bit;
 }
 
 const flagToCategory = [
