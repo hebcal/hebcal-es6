@@ -106,19 +106,14 @@ const {NISAN, IYYAR, TAMUZ, AV, TISHREI, CHESHVAN, KISLEV, TEVET, ADAR_I, ADAR_I
  * {@link HebrewCalendar.getHolidaysForYear}. Because a single date can carry
  * more than one event, each key maps to an array. Entries are *not* filtered
  * by Israel vs. Diaspora — inspect `flags.IL_ONLY` / `flags.CHUL_ONLY`.
- * @deprecated use {@link HolidayYearRdMap}, keyed by R.D. day number
  */
 export type HolidayYearMap = Map<string, HolidayEvent[]>;
 
 /**
  * Holidays for an entire Hebrew year, indexed by R.D. (Rata Die) day number,
- * i.e. `HDate.abs()`. Returned by {@link getHolidaysForYearByRd}. Because a
- * single date can carry more than one event, each key maps to an array, in
- * approximate time-of-day order. Entries are *not* filtered by Israel vs.
- * Diaspora — use {@link Event.observedIn}.
- *
- * The map and its arrays are cached and shared by every caller, so they must
- * not be modified.
+ * i.e. `HDate.abs()`. Like {@link HolidayYearMap}, entries are not filtered by
+ * Israel vs. Diaspora. Cached and shared, so must not be modified.
+ * @internal
  */
 export type HolidayYearRdMap = ReadonlyMap<number, readonly HolidayEvent[]>;
 
@@ -500,20 +495,10 @@ function addBehab(map: MutableRdMap, year: number): void {
 }
 
 /**
- * Returns the holidays for an entire Hebrew year as a `Map` indexed by R.D.
- * (Rata Die) day number, i.e. `HDate.abs()`. These events are not filtered by
- * Israel vs. Diaspora holiday scheme; use {@link Event.observedIn} to do that.
- *
- * Includes Rosh Chodesh, fasts, Yom Kippur Katan, Special Shabbatot, etc.,
- * but does not generate candle-lighting times, Torah readings, or Omer days.
- * The result is cached in an internal LRU and shared between callers, so it
- * must not be modified.
- * @example
- * import {getHolidaysForYearByRd, HDate, months} from '@hebcal/core';
- * const map = getHolidaysForYearByRd(5784);
- * const rd = new HDate(15, months.SHVAT, 5784).abs();
- * map.get(rd)?.map(ev => ev.getDesc()); // ['Tu BiShvat']
- * @param year Hebrew year
+ * Holidays for an entire Hebrew year, indexed by R.D. day number
+ * (`HDate.abs()`), so that per-day lookups don't have to build a date string.
+ * The result is cached in an internal LRU and shared between callers.
+ * @internal
  */
 export function getHolidaysForYearByRd(year: number): HolidayYearRdMap {
   return getYearEntry(year).map;
@@ -524,9 +509,8 @@ export function getHolidaysForYearByRd(year: number): HolidayYearRdMap {
  * `HDate.toString()`. These events must filtered especially for `flags.IL_ONLY`
  * or `flags.CHUL_ONLY` depending on Israel vs. Diaspora holiday scheme.
  *
- * Builds (once per cached year) a string-keyed copy of
- * {@link getHolidaysForYearByRd}; the event arrays are shared with it.
- * @deprecated use {@link getHolidaysForYearByRd}
+ * A string-keyed copy of {@link getHolidaysForYearByRd}, built once per
+ * cached year; the event arrays are shared with it.
  * @internal
  */
 export function getHolidaysForYear_(year: number): HolidayYearMap {

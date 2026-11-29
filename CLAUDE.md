@@ -28,7 +28,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Key layers
 
-1. **`HebrewCalendar`** (`src/hebcal.ts`) — primary public facade. Delegates to `calendar()` for event generation, `getHolidaysForYearByRd()` for holiday lookups (LRU-cached `Map` keyed by R.D. day number; the deprecated string-keyed `getHolidaysForYear_()` is a cached copy of it), and `Sedra` for Torah readings.
+1. **`HebrewCalendar`** (`src/hebcal.ts`) — primary public facade. Delegates to `calendar()` for event generation, `getHolidaysForYear_()` for holiday lookups (a cached string-keyed copy of the internal LRU-cached `getHolidaysForYearByRd()` map, keyed by R.D. day number, which `calendar()` and `getHolidaysOnDate()` use directly), and `Sedra` for Torah readings.
 
 2. **Event system** — `Event` base class (`src/event.ts`) with subclasses: `HolidayEvent`, `TimedEvent`, `CandleLightingEvent`, `HavdalahEvent`, `ParshaEvent`, `OmerEvent`, `MoladEvent`, `MevarchimChodeshEvent`, `HebrewDateEvent`, `YomKippurKatanEvent`. Events are classified via the `flags` bitmask enum.
 
