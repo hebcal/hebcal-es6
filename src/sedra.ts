@@ -511,7 +511,8 @@ export const parshiot: readonly string[] = [
  * date on or after Rosh Hashana of `year` (whose R.D. day is `rh`)
  */
 function toAbsInYear(hd: HDate | number, rh: number, year: number): number {
-  const abs = typeof hd === 'number' ? hd : HDate.isHDate(hd) ? hd.abs() : NaN;
+  const abs =
+    typeof hd === 'number' ? hd : HDate.isHDate(hd) ? hd.abs() : Number.NaN;
   if (Number.isNaN(abs)) {
     throw new TypeError(`Bad date argument: ${hd}`);
   }

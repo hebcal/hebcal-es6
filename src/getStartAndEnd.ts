@@ -70,7 +70,7 @@ function getMonth(options: CalOptions): number {
       return options.month;
     }
   }
-  return NaN;
+  return Number.NaN;
 }
 
 function startEndGregorian(

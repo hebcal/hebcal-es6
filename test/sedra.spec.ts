@@ -77,7 +77,7 @@ test('lookup-rollover', () => {
 test('lookup-throws', () => {
   const sedra = new Sedra(5781, false);
   expect(() => {
-    sedra.lookup(NaN);
+    sedra.lookup(Number.NaN);
   }).toThrow('Bad date argument: NaN');
 });
 

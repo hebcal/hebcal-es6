@@ -49,7 +49,7 @@ export function reformatTimeStr(
     return timeStr;
   }
   const hm = timeStr.split(':');
-  let hour: string | number = parseInt(hm[0], 10);
+  let hour: string | number = Number.parseInt(hm[0], 10);
   if (hour < 12 && suffix) {
     suffix = suffix.replace('p', 'a').replace('P', 'A');
     if (hour === 0) {

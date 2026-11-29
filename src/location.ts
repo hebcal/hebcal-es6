@@ -152,11 +152,13 @@ export class Location extends GeoLocation {
     geoid?: string | number,
     elevation?: number
   ) {
-    const lat = typeof latitude === 'number' ? latitude : parseFloat(latitude);
+    const lat =
+      typeof latitude === 'number' ? latitude : Number.parseFloat(latitude);
     if (Number.isNaN(lat) || lat < -90 || lat > 90) {
       throw new RangeError(`Latitude ${latitude} out of range [-90,90]`);
     }
-    const long = typeof longitude === 'number' ? longitude : parseFloat(longitude);
+    const long =
+      typeof longitude === 'number' ? longitude : Number.parseFloat(longitude);
     if (Number.isNaN(long) || long < -180 || long > 180) {
       throw new RangeError(`Longitude ${longitude} out of range [-180,180]`);
     }

@@ -61,8 +61,8 @@ test('horizonElevation throws TypeError on empty array', () => {
 });
 
 test('horizonElevation throws TypeError on non-finite constant', () => {
-  expect(() => horizonElevation(NaN, 0)).toThrow(TypeError);
-  expect(() => horizonElevation(Infinity, 0)).toThrow(TypeError);
+  expect(() => horizonElevation(Number.NaN, 0)).toThrow(TypeError);
+  expect(() => horizonElevation(Number.POSITIVE_INFINITY, 0)).toThrow(TypeError);
 });
 
 test('refractionAtApparentAltitude reference values', () => {

@@ -17,7 +17,7 @@ test('getStartAndEnd-throw', () => {
   }).toThrow('options.start requires options.end');
 
   expect(() => {
-    getStartAndEnd({year: NaN});
+    getStartAndEnd({year: Number.NaN});
   }).toThrow('Invalid year NaN');
 
   expect(() => {

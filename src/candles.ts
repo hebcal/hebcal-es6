@@ -83,7 +83,9 @@ const MINOR_FAST_END_MINUTES_IL = 15;
  * Returns `val` when it is a finite nonzero number, otherwise `undefined`
  */
 function nonzero(val: number | undefined): number | undefined {
-  return typeof val === 'number' && isFinite(val) && val !== 0 ? val : undefined;
+  return typeof val === 'number' && Number.isFinite(val) && val !== 0
+    ? val
+    : undefined;
 }
 
 /**

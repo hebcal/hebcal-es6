@@ -899,7 +899,7 @@ describe('minor fast start time (Tzom Tammuz 2021-06-27)', () => {
     },
     {
       name: 'fastStartMins=NaN uses default',
-      options: {fastStartMins: NaN},
+      options: {fastStartMins: Number.NaN},
       expected: '2021-06-27T03:20:00-04:00',
     },
   ];
@@ -1034,7 +1034,7 @@ describe("Tish'a B'Av start and end", () => {
     [{tishaBavEndMins: 50}, '2023-07-27T20:59:00-04:00'],
     [{tishaBavEndDeg: 7.083, fastEndMins: 20}, '2023-07-27T20:48:00-04:00'],
     [{tishaBavEndDeg: 0}, '2023-07-27T20:44:00-04:00'],
-    [{tishaBavEndMins: NaN}, '2023-07-27T20:44:00-04:00'],
+    [{tishaBavEndMins: Number.NaN}, '2023-07-27T20:44:00-04:00'],
   ];
   for (const [override, expected] of endCases) {
     test(`ends at ${expected} with ${JSON.stringify(override)}`, () => {

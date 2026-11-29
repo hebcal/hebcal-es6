@@ -222,7 +222,7 @@ test('throws', () => {
   }).toThrow('Longitude -200 out of range [-180,180]');
 
   expect(() => {
-    const location = new Location(NaN, -200, false, 'UTC', 'Foo', 'XX');
+    const location = new Location(Number.NaN, -200, false, 'UTC', 'Foo', 'XX');
     console.log(location);
   }).toThrow('Latitude NaN out of range [-90,90]');
 });

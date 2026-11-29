@@ -60,9 +60,9 @@ export function isAssurBemlacha(
   // Hebrew date and sunset/tzais times would depend on the machine's
   // local timezone, giving different (incorrect) results near midnight.
   const isoDate = getPseudoISO(location.getTzid(), currentTime);
-  const year = parseInt(isoDate.substring(0, 4), 10);
-  const month = parseInt(isoDate.substring(5, 7), 10);
-  const day = parseInt(isoDate.substring(8, 10), 10);
+  const year = Number.parseInt(isoDate.substring(0, 4), 10);
+  const month = Number.parseInt(isoDate.substring(5, 7), 10);
+  const day = Number.parseInt(isoDate.substring(8, 10), 10);
   const hd = new HDate(new Date(year, month - 1, day));
   const zmanim = new Zmanim(location, hd, useElevation);
   // erev shabbos, YT or YT sheni and after shkiah

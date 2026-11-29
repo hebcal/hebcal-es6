@@ -710,7 +710,7 @@ export class Zmanim {
     // Evaluate the low end first so polar day/night (NaN time) is caught at once.
     const tLo = timeAt(aLo);
     if (Number.isNaN(tLo)) {
-      return millisToDate(NaN);
+      return millisToDate(Number.NaN);
     }
     if (g(aLo) >= 0) {
       return millisToDate(tLo);
@@ -718,7 +718,7 @@ export class Zmanim {
     let prevA = aLo;
     for (let a = aLo + step; a <= aHi + 1e-9; a += step) {
       if (Number.isNaN(timeAt(a))) {
-        return millisToDate(NaN);
+        return millisToDate(Number.NaN);
       }
       if (g(a) >= 0) {
         // Crossing in (prevA, a): bisect the altitude bracket to 0.0005°.
@@ -736,7 +736,7 @@ export class Zmanim {
       }
       prevA = a;
     }
-    return millisToDate(NaN);
+    return millisToDate(Number.NaN);
   }
   /**
    * Rabbeinu Tam holds that bein hashmashos is a specific time
