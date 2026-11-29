@@ -1,4 +1,4 @@
-import {HDate, Locale, months} from '@hebcal/hdate';
+import {HDate, Locale, months, monthsInYear} from '@hebcal/hdate';
 import {Event, flags} from './event.js';
 import {Molad} from './molad.js';
 import {smartApostrophe} from './string.js';
@@ -25,8 +25,7 @@ export class MevarchimChodeshEvent extends Event {
     } else {
       const hyear = date.getFullYear();
       const hmonth = date.getMonth();
-      const monNext =
-        hmonth === HDate.monthsInYear(hyear) ? months.NISAN : hmonth + 1;
+      const monNext = hmonth === monthsInYear(hyear) ? months.NISAN : hmonth + 1;
       const molad = new Molad(hyear, monNext);
       this.memo = molad.render('en', {hour12: false});
     }

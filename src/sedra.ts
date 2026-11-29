@@ -30,7 +30,7 @@
  * The routines were included in the emacs 19 distribution.
  *
  */
-import {HDate, months} from '@hebcal/hdate';
+import {HDate, isLeapYear, longCheshvan, months, shortKislev} from '@hebcal/hdate';
 import QuickLRU from 'quick-lru';
 import './locale.js'; // Adds Hebrew and Ashkenazic translations
 
@@ -39,8 +39,8 @@ const REGULAR = 1;
 const COMPLETE = 2;
 
 function yearType(hyear: number): number {
-  const longC = HDate.longCheshvan(hyear);
-  const shortK = HDate.shortKislev(hyear);
+  const longC = longCheshvan(hyear);
+  const shortK = shortKislev(hyear);
   if (longC && !shortK) {
     return COMPLETE;
   }
@@ -118,7 +118,7 @@ export class Sedra {
 
     // find the first Saturday on or after Rosh Hashana
     this.firstSaturday = HDate.dayOnOrBefore(6, rh + 6);
-    const leap = +HDate.isLeapYear(hyear);
+    const leap = +isLeapYear(hyear);
     this.il = Boolean(il);
 
     const type = yearType(hyear);

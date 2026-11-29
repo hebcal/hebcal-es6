@@ -1,4 +1,4 @@
-import {HDate, months} from '@hebcal/hdate';
+import {hebrew2abs, months} from '@hebcal/hdate';
 import {ParshaEvent} from './ParshaEvent.js';
 import {getSedra} from './sedra.js';
 
@@ -23,7 +23,7 @@ import {getSedra} from './sedra.js';
 export function parshaYear(year: number, il: boolean): ParshaEvent[] {
   const sedra = getSedra(year, il);
   const startAbs = sedra.getFirstSaturday();
-  const endAbs = HDate.hebrew2abs(year, months.ELUL, 29);
+  const endAbs = hebrew2abs(year, months.ELUL, 29);
   const events: ParshaEvent[] = [];
   for (let absDt = startAbs; absDt <= endAbs; absDt += 7) {
     const parsha = sedra.lookup(absDt);

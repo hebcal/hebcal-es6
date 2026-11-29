@@ -1,10 +1,10 @@
 import {expect, test} from 'vitest';
-import {HDate, months} from '@hebcal/hdate';
+import {HDate, hebrew2abs, months} from '@hebcal/hdate';
 import {tachanun, TachanunResult} from '../src/tachanun.js';
 
 test('tachanun', () => {
-  const startAbs = HDate.hebrew2abs(5782, months.TISHREI, 1);
-  const endAbs = HDate.hebrew2abs(5783, months.TISHREI, 1);
+  const startAbs = hebrew2abs(5782, months.TISHREI, 1);
+  const endAbs = hebrew2abs(5783, months.TISHREI, 1);
   const actual: [number, TachanunResult][] = [];
   for (let abs = startAbs; abs < endAbs; abs++) {
     const hd = new HDate(abs);

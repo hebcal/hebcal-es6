@@ -18,7 +18,16 @@
     You should have received a copy of the GNU General Public License
     along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-import {HDate, months} from '@hebcal/hdate';
+import {
+  daysInMonth,
+  getMonthName,
+  HDate,
+  hebrew2abs,
+  isLeapYear,
+  months,
+  monthsInYear,
+  shortKislev,
+} from '@hebcal/hdate';
 import QuickLRU from 'quick-lru';
 import {Event, flags} from './event.js';
 import {modernHolidaysForYear} from './modern.js';
@@ -258,7 +267,7 @@ function addTishreiHolidays(map: MutableRdMap, year: number, RH: HDate): void {
 }
 
 function addChanukahAndTevet(map: MutableRdMap, year: number): void {
-  const rchTevet = HDate.shortKislev(year)
+  const rchTevet = shortKislev(year)
     ? new HDate(1, TEVET, year)
     : new HDate(30, KISLEV, year);
   addToMap(
@@ -372,7 +381,7 @@ function addPurimVariants(map: MutableRdMap, year: number, pesach: HDate): void 
       )
     );
   }
-  if (HDate.isLeapYear(year)) {
+  if (isLeapYear(year)) {
     addToMap(
       map,
       new HolidayEvent(
@@ -436,14 +445,14 @@ function addSummerFasts(map: MutableRdMap, year: number): void {
 
 function daysInPreviousMonth(month: number, year: number): number {
   return month === NISAN
-    ? HDate.daysInMonth(HDate.monthsInYear(year - 1), year - 1)
-    : HDate.daysInMonth(month - 1, year);
+    ? daysInMonth(monthsInYear(year - 1), year - 1)
+    : daysInMonth(month - 1, year);
 }
 
 function addRoshChodesh(map: MutableRdMap, year: number): void {
-  const monthsInYear = HDate.monthsInYear(year);
-  for (let month = 1; month <= monthsInYear; month++) {
-    const monthName = HDate.getMonthName(month, year);
+  const numMonths = monthsInYear(year);
+  for (let month = 1; month <= numMonths; month++) {
+    const monthName = getMonthName(month, year);
     if (daysInPreviousMonth(month, year) === 30) {
       addToMap(map, new RoshChodeshEvent(new HDate(1, month, year), monthName));
       addToMap(
@@ -457,9 +466,9 @@ function addRoshChodesh(map: MutableRdMap, year: number): void {
 }
 
 function addYomKippurKatan(map: MutableRdMap, year: number): void {
-  const monthsInYear = HDate.monthsInYear(year);
+  const numMonths = monthsInYear(year);
   // start at Iyyar because one may not fast during Nisan
-  for (let month = IYYAR; month <= monthsInYear; month++) {
+  for (let month = IYYAR; month <= numMonths; month++) {
     const nextMonth = month + 1;
     // Yom Kippur Katan is not observed on the day before Rosh Hashanah.
     // Not observed prior to Rosh Chodesh Cheshvan because Yom Kippur has just passed.
@@ -472,7 +481,7 @@ function addYomKippurKatan(map: MutableRdMap, year: number): void {
     if (dow === FRI || dow === SAT) {
       ykk = ykk.onOrBefore(THU);
     }
-    const nextMonthName = HDate.getMonthName(nextMonth, year);
+    const nextMonthName = getMonthName(nextMonth, year);
     addToMap(map, new YomKippurKatanEvent(ykk, nextMonthName));
   }
 }
@@ -588,7 +597,7 @@ function makeYearEntry(year: number): YearEntry {
     year,
     map,
     startAbs: RH.abs(),
-    endAbs: HDate.hebrew2abs(year + 1, TISHREI, 1) - 1,
+    endAbs: hebrew2abs(year + 1, TISHREI, 1) - 1,
   };
   yearCache.set(year, entry);
   return entry;
@@ -609,10 +618,10 @@ const BIRKAT_HACHAMAH_REMAINDER = 172;
  *   - 2 Iyyar 7141 (Gregorian year 3381)
  */
 function getBirkatHaChama(year: number): number | undefined {
-  const leap = HDate.isLeapYear(year);
+  const leap = isLeapYear(year);
   const startMonth = leap ? ADAR_II : NISAN;
   const startDay = leap ? 20 : 1;
-  const baseRd = HDate.hebrew2abs(year, startMonth, startDay);
+  const baseRd = hebrew2abs(year, startMonth, startDay);
   for (let day = 0; day <= 40; day++) {
     const abs = baseRd + day;
     const elapsed = abs + BIRKAT_HACHAMAH_EPOCH_OFFSET;

@@ -1,4 +1,4 @@
-import {HDate, months} from '@hebcal/hdate';
+import {HDate, months, shortKislev} from '@hebcal/hdate';
 import {dateYomHaZikaron} from './modern.js';
 
 const NONE = 0;
@@ -49,7 +49,7 @@ export function hallel(hdate: HDate, il: boolean): number {
       break;
     case months.TEVET: {
       // Chanukah lasts 8 days, ending on 2 Tevet (3 Tevet if Kislev is short)
-      const lastDay = HDate.shortKislev(hdate.getFullYear()) ? 3 : 2;
+      const lastDay = shortKislev(hdate.getFullYear()) ? 3 : 2;
       if (dd <= lastDay) {
         return WHOLE;
       }

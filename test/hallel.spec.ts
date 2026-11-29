@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {HDate, months} from '@hebcal/hdate';
+import {HDate, months, shortKislev} from '@hebcal/hdate';
 import {hallel} from '../src/hallel.js';
 import {getHolidaysOnDate} from '../src/holidays.js';
 import {holidayDesc as hdesc} from '../src/staticHolidays.js';
@@ -54,14 +54,14 @@ test('hallel-rosh-chodesh', () => {
 
 test('hallel-chanukah', () => {
   // 5785 has a 30-day Kislev, so Chanukah ends on 2 Tevet
-  expect(HDate.shortKislev(5785)).toBe(false);
+  expect(shortKislev(5785)).toBe(false);
   // Rosh Chodesh Tevet falls during Chanukah, so whole Hallel
   expect(hallel(new HDate(30, KISLEV, 5785), false)).toBe(2);
   expect(hallel(new HDate(1, TEVET, 5785), false)).toBe(2);
   expect(hallel(new HDate(2, TEVET, 5785), false)).toBe(2);
   expect(hallel(new HDate(3, TEVET, 5785), false)).toBe(0);
   // 5784 has a 29-day Kislev, so Chanukah ends on 3 Tevet
-  expect(HDate.shortKislev(5784)).toBe(true);
+  expect(shortKislev(5784)).toBe(true);
   expect(hallel(new HDate(1, TEVET, 5784), true)).toBe(2);
   expect(hallel(new HDate(3, TEVET, 5784), true)).toBe(2);
   expect(hallel(new HDate(4, TEVET, 5784), true)).toBe(0);
