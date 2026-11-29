@@ -26,6 +26,7 @@ import {version as pkgVersion} from './pkgVersion.js';
 import {Event} from './event.js';
 import {Sedra, getSedra} from './sedra.js';
 import {hallel} from './hallel.js';
+import {isYomTov} from './isYomTov.js';
 import {
   getHolidaysForYear_,
   getHolidaysForYearArray,
@@ -240,7 +241,7 @@ export class HebrewCalendar {
     const today = new HDate(date);
     const friday = today.after(5);
     const tomorrow = today.next();
-    return isChag(friday, il) && !isChag(today, il) && isChag(tomorrow, il);
+    return isYomTov(friday, il) && !isYomTov(today, il) && isYomTov(tomorrow, il);
   }
 
   /**
@@ -347,9 +348,4 @@ export class HebrewCalendar {
   static tachanun(hdate: HDate, il: boolean): TachanunResult {
     return tachanun(hdate, il);
   }
-}
-
-function isChag(date: HDate, il: boolean): boolean {
-  const events = getHolidaysOnDate(date, il) ?? [];
-  return events.some(ev => ev.hasFlag('CHAG'));
 }

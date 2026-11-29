@@ -27,6 +27,7 @@ import {DailyLearning} from '../src/DailyLearning.js';
 import {getHolidaysOnDate, getHolidaysForYearArray} from '../src/holidays.js';
 import {isAveilut} from '../src/isAveilut.js';
 import {isFastDay} from '../src/isFastDay.js';
+import {isYomTov} from '../src/isYomTov.js';
 import {parshaYear} from '../src/parshaYear.js';
 import {reformatTimeStr} from '../src/reformatTimeStr.js';
 
@@ -192,6 +193,13 @@ test('hallel.ts hallel() example', () => {
   expect(hallel(new HDate(2, months.SHVAT, 5784), false)).toBe(0);
   expect(hallel(new HDate(16, months.NISAN, 5784), false)).toBe(2);
   expect(hallel(new HDate(16, months.NISAN, 5784), true)).toBe(1);
+});
+
+test('isYomTov.ts isYomTov() example', () => {
+  expect(isYomTov(new HDate(10, months.TISHREI, 5785), false)).toBe(true);
+  expect(isYomTov(new HDate(16, months.NISAN, 5784), false)).toBe(true);
+  expect(isYomTov(new HDate(16, months.NISAN, 5784), true)).toBe(false);
+  expect(isYomTov(new HDate(25, months.KISLEV, 5784), false)).toBe(false);
 });
 
 test('hebcal.ts tachanun() example', () => {

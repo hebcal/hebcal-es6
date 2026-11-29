@@ -21,6 +21,7 @@ export {Zmanim} from './zmanim.js';
 export {isAssurBemlacha} from './isAssurBemlacha.js';
 export {isAveilut} from './isAveilut.js';
 export {isFastDay} from './isFastDay.js';
+export {isYomTov} from './isYomTov.js';
 export {TimedEvent, CandleLightingEvent, HavdalahEvent} from './TimedEvent.js';
 export {FastDayEvent, TimedChanukahEvent} from './candles.js';
 export {type MoladBase, calculateMolad} from './moladBase.js';

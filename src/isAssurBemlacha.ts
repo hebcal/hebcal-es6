@@ -1,27 +1,7 @@
 import {HDate, getPseudoISO} from '@hebcal/hdate';
 import {Zmanim} from './zmanim.js';
 import {Location} from './location.js';
-import {getHolidaysOnDate} from './holidays.js';
-import {Event} from './event.js';
-
-function isTomorrowShabbosOrYomTov(dow: number, events: Event[]): boolean {
-  return (
-    dow === 5 ||
-    events.some(ev => ev.hasAnyFlag('LIGHT_CANDLES', 'LIGHT_CANDLES_TZEIS'))
-  );
-}
-
-/**
- * Returns true if it is _Shabbos_ or if it is a _Yom Tov_ day that has a
- * _melacha_ (work) prohibition.
- *
- * @param dow day of week, where `6` is Shabbos
- * @param events events occurring on the day
- * @return `true` if the day is a _Yom Tov_ that is _assur bemlacha_, or _Shabbos_
- */
-function isTodayAssurBemelacha(dow: number, events: Event[]): boolean {
-  return dow === 6 || events.some(ev => ev.hasFlag('CHAG'));
-}
+import {isYomTov} from './isYomTov.js';
 
 /**
  * Returns `true` if the given moment (date + time) falls within a period
@@ -75,12 +55,11 @@ export function isAssurBemlacha(
   const il = location.getIsrael();
   const currentMillis = currentTime.getTime();
   const dow = hd.getDay();
-  const events = getHolidaysOnDate(hd, il) ?? [];
-  if (isTomorrowShabbosOrYomTov(dow, events) && currentMillis >= sunsetMillis) {
+  if (currentMillis >= sunsetMillis && (dow === 5 || isYomTov(hd.next(), il))) {
     return true;
   }
   // is shabbos or YT and it is before tzais
-  if (isTodayAssurBemelacha(dow, events)) {
+  if (dow === 6 || isYomTov(hd, il)) {
     const tzais = zmanim.tzeit();
     const tzaisMillis = tzais.getTime();
     return currentMillis <= tzaisMillis;

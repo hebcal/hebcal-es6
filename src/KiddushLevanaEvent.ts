@@ -2,7 +2,7 @@ import 'temporal-polyfill/global';
 import {HDate} from '@hebcal/hdate';
 import {CalOptions} from './CalOptions.js';
 import {flags} from './event.js';
-import {getHolidaysOnDate} from './holidays.js';
+import {isYomTov} from './isYomTov.js';
 import {Location} from './location.js';
 import {Molad} from './molad.js';
 import {TimedEvent} from './TimedEvent.js';
@@ -105,8 +105,7 @@ function isShabbatOrChag(hd: HDate, il: boolean): boolean {
   if (hd.getDay() === 6) {
     return true;
   }
-  const events = getHolidaysOnDate(hd, il) ?? [];
-  return events.some(ev => ev.hasFlag('CHAG'));
+  return isYomTov(hd, il);
 }
 
 /**
