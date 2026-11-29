@@ -1,10 +1,10 @@
 import {describe, expect, test} from 'vitest';
-import {calendarImpl} from '../src/calendar';
-import {CalOptions} from '../src/CalOptions';
-import {Event, flags} from '../src/event';
-import {Location} from '../src/location';
+import {calendarImpl} from '../src/calendar.js';
+import {CalOptions} from '../src/CalOptions.js';
+import {Event, flags} from '../src/event.js';
+import {Location} from '../src/location.js';
 import {HDate} from '@hebcal/hdate';
-import '../src/locale'; // registers he, ashkenazi
+import '../src/locale.js'; // registers he, ashkenazi
 
 /**
  * calendar() skips days with nothing on them when no option can add an event
