@@ -9,7 +9,7 @@ import {
 import {Event, flags} from './event.js';
 import {getStartAndEnd} from './getStartAndEnd.js';
 import {HebrewDateEvent} from './HebrewDateEvent.js';
-import {HolidayYearMap, getHolidaysForYear_, timeOfDay} from './holidays.js';
+import {HolidayYearRdMap, getHolidaysForYearByRd, timeOfDay} from './holidays.js';
 import {ParshaEvent} from './ParshaEvent.js';
 import {Sedra, getSedra} from './sedra.js';
 import {TimedEvent, HavdalahEvent} from './TimedEvent.js';
@@ -190,7 +190,7 @@ export function calendar(options: CalOptions = {}): Event[] {
 
   const evts: Event[] = [];
   let sedra: Sedra | undefined;
-  let holidaysYear: HolidayYearMap | undefined;
+  let holidaysYear: HolidayYearRdMap | undefined;
   let beginOmer = -1;
   let endOmer = -1;
   let currentYear = -1;
@@ -212,7 +212,7 @@ export function calendar(options: CalOptions = {}): Event[] {
     const hyear = hd.getFullYear();
     if (hyear !== currentYear) {
       currentYear = hyear;
-      holidaysYear = getHolidaysForYear_(currentYear);
+      holidaysYear = getHolidaysForYearByRd(currentYear);
       if (options.sedrot) {
         sedra = getSedra(currentYear, il);
       }
@@ -226,7 +226,7 @@ export function calendar(options: CalOptions = {}): Event[] {
     const isFriday = dow === FRI;
     const isSaturday = dow === SAT;
     let candlesEv: TimedEvent | undefined;
-    const holidays0 = holidaysYear!.get(hd.toString()) || [];
+    const holidays0 = holidaysYear!.get(abs) || [];
     const holidays = holidays0.filter(ev => ev.observedIn(il));
     if (options.sedrot && isSaturday) {
       const parsha0 = sedra!.lookup(abs);

@@ -53,10 +53,25 @@ export function getHolidaysOnDate(
   date: HDate | Date | number,
   il?: boolean
 ): HolidayEvent[] | undefined {
-  const hd = HDate.isHDate(date) ? date : new HDate(date);
-  const hdStr = hd.toString();
-  const yearMap = getHolidaysForYear_(hd.getFullYear());
-  const events = yearMap.get(hdStr);
+  let abs: number;
+  let entry: YearEntry | undefined;
+  const last = lastEntry;
+  if (
+    typeof date === 'number' &&
+    last !== undefined &&
+    date >= last.startAbs &&
+    date <= last.endAbs
+  ) {
+    // Callers often walk day by day; skip the R.D. → Hebrew date
+    // conversion while the date stays within the most recently used year.
+    abs = date;
+    entry = last;
+  } else {
+    const hd = HDate.isHDate(date) ? date : new HDate(date);
+    abs = hd.abs();
+    entry = getYearEntry(hd.getFullYear());
+  }
+  const events = entry.map.get(abs);
   // if il isn't a boolean return both diaspora + IL for day
   if (il === undefined || events === undefined) {
     return events;
@@ -93,11 +108,34 @@ const {NISAN, IYYAR, TAMUZ, AV, TISHREI, CHESHVAN, KISLEV, TEVET, ADAR_I, ADAR_I
  * by Israel vs. Diaspora — inspect `flags.IL_ONLY` / `flags.CHUL_ONLY`.
  */
 export type HolidayYearMap = Map<string, HolidayEvent[]>;
-const yearCache = new QuickLRU<number, HolidayYearMap>({maxSize: 120});
 
-function addToMap(map: HolidayYearMap, ...events: HolidayEvent[]): void {
+/**
+ * Holidays for an entire Hebrew year, indexed by R.D. (Rata Die) day number,
+ * i.e. `HDate.abs()`. Like {@link HolidayYearMap}, entries are not filtered by
+ * Israel vs. Diaspora. Cached and shared, so must not be modified.
+ * @internal
+ */
+export type HolidayYearRdMap = ReadonlyMap<number, readonly HolidayEvent[]>;
+
+type MutableRdMap = Map<number, HolidayEvent[]>;
+
+interface YearEntry {
+  year: number;
+  map: MutableRdMap;
+  /** R.D. of 1 Tishrei */
+  startAbs: number;
+  /** R.D. of 29 Elul */
+  endAbs: number;
+}
+
+const yearCache = new QuickLRU<number, YearEntry>({maxSize: 120});
+/** Most recently used year, so day-by-day callers skip the LRU lookup */
+let lastEntry: YearEntry | undefined;
+const stringMapCache = new WeakMap<YearEntry, HolidayYearMap>();
+
+function addToMap(map: MutableRdMap, ...events: HolidayEvent[]): void {
   for (const ev of events) {
-    const key = ev.date.toString();
+    const key = ev.date.abs();
     const arr = map.get(key);
     if (arr !== undefined) {
       arr.push(ev);
@@ -189,7 +227,7 @@ function timedEventTimeOfDay(ev: TimedEvent): number {
   return TIME_OF_DAY_NIGHT;
 }
 
-function addStaticHolidays(map: HolidayYearMap, year: number): void {
+function addStaticHolidays(map: MutableRdMap, year: number): void {
   for (const h of staticHolidays) {
     const hd = new HDate(h.dd, h.mm, year);
     const attrs: {emoji?: string; cholHaMoedDay?: number} = {};
@@ -199,7 +237,7 @@ function addStaticHolidays(map: HolidayYearMap, year: number): void {
   }
 }
 
-function addTishreiHolidays(map: HolidayYearMap, year: number, RH: HDate): void {
+function addTishreiHolidays(map: MutableRdMap, year: number, RH: HDate): void {
   // standard holidays that don't shift based on year
   addToMap(map, new RoshHashanaEvent(RH, year, CHAG | LIGHT_CANDLES_TZEIS));
   const tzomGedaliahDay: number = RH.getDay() === THU ? 4 : 3;
@@ -219,7 +257,7 @@ function addTishreiHolidays(map: HolidayYearMap, year: number, RH: HDate): void 
   );
 }
 
-function addChanukahAndTevet(map: HolidayYearMap, year: number): void {
+function addChanukahAndTevet(map: MutableRdMap, year: number): void {
   const rchTevet = HDate.shortKislev(year)
     ? new HDate(1, TEVET, year)
     : new HDate(30, KISLEV, year);
@@ -260,7 +298,7 @@ function addChanukahAndTevet(map: HolidayYearMap, year: number): void {
 }
 
 function addPesachSeasonHolidays(
-  map: HolidayYearMap,
+  map: MutableRdMap,
   year: number,
   pesach: HDate
 ): void {
@@ -309,7 +347,7 @@ function addPesachSeasonHolidays(
   );
 }
 
-function addLeilSelichot(map: HolidayYearMap, year: number): void {
+function addLeilSelichot(map: MutableRdMap, year: number): void {
   addToMap(
     map,
     new HolidayEvent(
@@ -323,7 +361,7 @@ function addLeilSelichot(map: HolidayYearMap, year: number): void {
   );
 }
 
-function addPurimVariants(map: HolidayYearMap, year: number, pesach: HDate): void {
+function addPurimVariants(map: MutableRdMap, year: number, pesach: HDate): void {
   if (pesach.getDay() === SUN) {
     addToMap(
       map,
@@ -353,7 +391,7 @@ function addPurimVariants(map: HolidayYearMap, year: number, pesach: HDate): voi
   }
 }
 
-function addSummerFasts(map: HolidayYearMap, year: number): void {
+function addSummerFasts(map: MutableRdMap, year: number): void {
   let tamuz17 = new HDate(17, TAMUZ, year);
   let tamuz17attrs: {observed: boolean} | undefined;
   if (tamuz17.getDay() === SAT) {
@@ -402,7 +440,7 @@ function daysInPreviousMonth(month: number, year: number): number {
     : HDate.daysInMonth(month - 1, year);
 }
 
-function addRoshChodesh(map: HolidayYearMap, year: number): void {
+function addRoshChodesh(map: MutableRdMap, year: number): void {
   const monthsInYear = HDate.monthsInYear(year);
   for (let month = 1; month <= monthsInYear; month++) {
     const monthName = HDate.getMonthName(month, year);
@@ -418,7 +456,7 @@ function addRoshChodesh(map: HolidayYearMap, year: number): void {
   }
 }
 
-function addYomKippurKatan(map: HolidayYearMap, year: number): void {
+function addYomKippurKatan(map: MutableRdMap, year: number): void {
   const monthsInYear = HDate.monthsInYear(year);
   // start at Iyyar because one may not fast during Nisan
   for (let month = IYYAR; month <= monthsInYear; month++) {
@@ -439,7 +477,7 @@ function addYomKippurKatan(map: HolidayYearMap, year: number): void {
   }
 }
 
-function addBehab(map: HolidayYearMap, year: number): void {
+function addBehab(map: MutableRdMap, year: number): void {
   for (const month of [CHESHVAN, IYYAR]) {
     const roshChodesh = new HDate(1, month, year);
     let shabbos = new HDate(HDate.dayOnOrBefore(SAT, roshChodesh.abs() + 6));
@@ -457,26 +495,58 @@ function addBehab(map: HolidayYearMap, year: number): void {
 }
 
 /**
+ * Holidays for an entire Hebrew year, indexed by R.D. day number
+ * (`HDate.abs()`), so that per-day lookups don't have to build a date string.
+ * The result is cached in an internal LRU and shared between callers.
+ * @internal
+ */
+export function getHolidaysForYearByRd(year: number): HolidayYearRdMap {
+  return getYearEntry(year).map;
+}
+
+/**
  * Lower-level holidays interface, which returns a `Map` of `Event`s indexed by
  * `HDate.toString()`. These events must filtered especially for `flags.IL_ONLY`
  * or `flags.CHUL_ONLY` depending on Israel vs. Diaspora holiday scheme.
+ *
+ * A string-keyed copy of {@link getHolidaysForYearByRd}, built once per
+ * cached year; the event arrays are shared with it.
  * @internal
  */
 export function getHolidaysForYear_(year: number): HolidayYearMap {
+  const entry = getYearEntry(year);
+  let strMap = stringMapCache.get(entry);
+  if (strMap === undefined) {
+    strMap = new Map();
+    for (const [abs, events] of entry.map) {
+      strMap.set(new HDate(abs).toString(), events);
+    }
+    stringMapCache.set(entry, strMap);
+  }
+  return strMap;
+}
+
+function getYearEntry(year: number): YearEntry {
+  const last = lastEntry;
+  if (last !== undefined && last.year === year) {
+    return last;
+  }
+  const entry = yearCache.get(year) ?? makeYearEntry(year);
+  lastEntry = entry;
+  return entry;
+}
+
+function makeYearEntry(year: number): YearEntry {
   if (typeof year !== 'number') {
     throw new TypeError(`bad Hebrew year: ${year}`);
   }
   if (year < 1 || year > 32658) {
     throw new RangeError(`Hebrew year ${year} out of range 1-32658`);
   }
-  const cached = yearCache.get(year);
-  if (cached) {
-    return cached;
-  }
 
   const RH = new HDate(1, TISHREI, year);
   const pesach = new HDate(15, NISAN, year);
-  const map: HolidayYearMap = new Map();
+  const map: MutableRdMap = new Map();
 
   addStaticHolidays(map, year);
   addTishreiHolidays(map, year, RH);
@@ -514,8 +584,14 @@ export function getHolidaysForYear_(year: number): HolidayYearMap {
     arr.sort((a, b) => timeOfDay(a) - timeOfDay(b));
   }
 
-  yearCache.set(year, map);
-  return map;
+  const entry: YearEntry = {
+    year,
+    map,
+    startAbs: RH.abs(),
+    endAbs: HDate.hebrew2abs(year + 1, TISHREI, 1) - 1,
+  };
+  yearCache.set(year, entry);
+  return entry;
 }
 
 /** 28 years of 365.25 days */
@@ -562,15 +638,20 @@ function getBirkatHaChama(year: number): number | undefined {
  * @param il use the Israeli schedule for holidays
  */
 export function getHolidaysForYearArray(year: number, il: boolean): HolidayEvent[] {
-  const yearMap = getHolidaysForYear_(year);
-  const startAbs = HDate.hebrew2abs(year, TISHREI, 1);
-  const endAbs = HDate.hebrew2abs(year + 1, TISHREI, 1) - 1;
+  const {map, startAbs, endAbs} = getYearEntry(year);
+  const days: number[] = [];
+  for (const abs of map.keys()) {
+    if (abs >= startAbs && abs <= endAbs) {
+      days.push(abs);
+    }
+  }
+  days.sort((a, b) => a - b);
   const events: HolidayEvent[] = [];
-  for (let absDt = startAbs; absDt <= endAbs; absDt++) {
-    const hd = new HDate(absDt);
-    const holidays = yearMap.get(hd.toString());
-    if (holidays) {
-      events.push(...holidays.filter(ev => ev.observedIn(il)));
+  for (const abs of days) {
+    for (const ev of map.get(abs)!) {
+      if (ev.observedIn(il)) {
+        events.push(ev);
+      }
     }
   }
   return events;
