@@ -113,8 +113,8 @@ function tachanunYear(year: number, il: boolean): TachanunYear {
     new HDate(29, months.ELUL, year), // Erev Rosh Hashanah
     // Erev Yom Kippur thru Isru Chag
     range(9, 24 - (il ? 1 : 0)).map(mday => new HDate(mday, months.TISHREI, year)),
-    // Chanukah
-    range(25, 33).map(mday => new HDate(mday, months.KISLEV, year)),
+    // Chanukah: 8 days, 25 Kislev thru 2 or 3 Tevet (Kislev 31+ normalizes into Tevet)
+    range(25, 32).map(mday => new HDate(mday, months.KISLEV, year)),
     new HDate(15, months.SHVAT, year), // Tu BiShvat
     new HDate(14, months.ADAR_II, year), // Purim
     shushPurim,

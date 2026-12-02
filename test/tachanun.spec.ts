@@ -103,7 +103,7 @@ test('tachanun', () => {
     [738128, {shacharit: false, mincha: false, allCongs: false}],
     [738129, {shacharit: false, mincha: false, allCongs: false}],
     [738130, {shacharit: false, mincha: false, allCongs: false}],
-    [738131, {shacharit: false, mincha: false, allCongs: false}],
+    [738131, {shacharit: true, mincha: true, allCongs: true}], // day after Chanukah
     [738132, {shacharit: true, mincha: true, allCongs: true}],
     [738133, {shacharit: true, mincha: true, allCongs: true}],
     [738134, {shacharit: true, mincha: false, allCongs: true}],
@@ -399,5 +399,26 @@ test('tachanun', () => {
   ];
   for (let i = 0; i < actual.length; i++) {
     expect(actual[i]).toEqual(expected[i]);
+  }
+});
+
+test('tachanun-chanukah-eight-days', () => {
+  // 5786 and 5787 have a 30-day Kislev (Chanukah ends 2 Tevet);
+  // 5783 and 5784 have a 29-day Kislev (Chanukah ends 3 Tevet)
+  const none = {shacharit: false, mincha: false, allCongs: false};
+  const all = {shacharit: true, mincha: true, allCongs: true};
+  for (const year of [5783, 5784, 5786, 5787]) {
+    const start = new HDate(25, months.KISLEV, year).abs();
+    // Erev Chanukah: Tachanun at Shacharit only
+    expect(tachanun(new HDate(start - 1), false)).toEqual({...all, mincha: false});
+    for (let i = 0; i < 8; i++) {
+      expect(tachanun(new HDate(start + i), false)).toEqual(none);
+    }
+    const dayAfter = new HDate(start + 8);
+    expect(dayAfter.getMonth()).toBe(months.TEVET);
+    // On Shabbat (4 Tevet 5784), Tzidkatcha at Mincha as usual
+    const expected = dayAfter.getDay() === 6 ? {...all, shacharit: false} : all;
+    expect(tachanun(dayAfter, false)).toEqual(expected);
+    expect(tachanun(dayAfter, true)).toEqual(expected);
   }
 });
