@@ -576,6 +576,17 @@ test('molad', () => {
   expect((ev as Event).getDate().toString()).toBe('23 Kislev 5769');
 });
 
+test('molad-via-flag', () => {
+  const events = calendar({
+    year: 5787,
+    isHebrewYear: true,
+    mask: flags.MOLAD,
+  });
+  const ev = events.find(ev => ev.getDesc() == "Molad Sh'vat 5787");
+  expect(ev).toBeDefined();
+  expect((ev as Event).getDate().toString()).toBe('23 Tevet 5787');
+});
+
 test('year2', () => {
   const events = calendar({year: 2});
   expect(events).toHaveLength(84);
