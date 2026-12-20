@@ -467,6 +467,7 @@ const {
   YIZKOR,
   BEHAB,
   KIDDUSH_LEVANA,
+  MOLAD,
 } = flags;
 
 const unrecognizedAlreadyWarned = new Set<string>();
@@ -755,6 +756,7 @@ function setOptionsFromMask(options: CalOptions): number {
   }
   if (m & OMER_COUNT) options.omer = true;
   if (m & SHABBAT_MEVARCHIM) options.shabbatMevarchim = true;
+  if (m & MOLAD) options.molad = true;
   if (m & YOM_KIPPUR_KATAN) options.yomKippurKatan = true;
   if (m & BEHAB) options.behab = true;
   if (m & YIZKOR) options.yizkor = true;
