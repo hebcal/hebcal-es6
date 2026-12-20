@@ -296,7 +296,6 @@ test('Pesach Diaspora', () => {
         expect(result.parsha[0]).toBe('Pesach VIII');
         break;
       default:
-        console.log((sedra as any).yearKey);
         console.log(result);
         expect(result.hdate.dd).toBe(0); // fail
     }

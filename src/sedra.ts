@@ -102,7 +102,6 @@ export class Sedra {
   private readonly rh: number;
   private readonly firstSaturday: number;
   private readonly theSedraArray: readonly NumberOrString[];
-  private readonly yearKey: string;
   /**
    * Calculates the Parashat HaShavua schedule for an entire Hebrew year.
    * @param hyear - Hebrew year (e.g. 5749)
@@ -125,11 +124,9 @@ export class Sedra {
     let key = `${leap}${rhDay}${type}`;
     if (types[key]) {
       this.theSedraArray = types[key];
-      this.yearKey = key;
     } else {
       key = key + +this.il; // cast to num, then concat
       this.theSedraArray = types[key];
-      this.yearKey = key;
     }
 
     if (!this.theSedraArray) {
