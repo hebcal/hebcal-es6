@@ -16,7 +16,14 @@ import {
 import {Event, flags} from './event.js';
 import {getStartAndEnd} from './getStartAndEnd.js';
 import {HebrewDateEvent} from './HebrewDateEvent.js';
-import {HolidayYearRdMap, getHolidaysForYearByRd, timeOfDay} from './holidays.js';
+import {
+  HolidayYearRdMap,
+  getHolidaysForYearByRd,
+  untimedTimeOfDay,
+  TIME_OF_DAY_DAWN,
+  TIME_OF_DAY_MIDDAY,
+  TIME_OF_DAY_NIGHT,
+} from './holidays.js';
 import {ParshaEvent} from './ParshaEvent.js';
 import {Sedra, getSedra} from './sedra.js';
 import {TimedEvent, HavdalahEvent} from './TimedEvent.js';
@@ -753,6 +760,47 @@ function setOptionsFromMask(options: CalOptions): number {
   if (m & YIZKOR) options.yizkor = true;
   if (m & KIDDUSH_LEVANA) options.kiddushLevanaMaharil = true;
   return m;
+}
+
+/**
+ * Approximate time of day of an event, used to order events on the same date.
+ * Events of equal rank keep the order in which they were created, and timed
+ * events of equal rank are ordered by their time.
+ * - Dawn: Fast begins for a minor fast, and a Latest Kiddush Levana before
+ *   noon (which is never later than _alot hashachar_)
+ * - Morning: the parsha, special Shabbatot (tied to the Torah or Haftarah
+ *   reading), minor fasts (which begin at dawn) and Birkat Hachamah
+ *   (recited at sunrise)
+ * - Molad and Shabbat Mevarchim, announced in synagogue after the Torah
+ *   reading
+ * - Day: everything else, including Yizkor and the Omer count
+ * - Midday: the deadlines for eating and burning chametz
+ * - Daily learning
+ * - Evening: Erev holidays, Chanukah candle-lighting and Leil Selichot
+ * - Night: other timed events such as candle-lighting, Havdalah,
+ *   Fast ends, and a Latest Kiddush Levana after noon
+ * @internal
+ */
+export function timeOfDay(ev: Event): number {
+  if (ev instanceof TimedEvent) {
+    return timedEventTimeOfDay(ev);
+  }
+  return untimedTimeOfDay(ev);
+}
+
+function timedEventTimeOfDay(ev: TimedEvent): number {
+  const desc = ev.getDesc();
+  if (desc === hdesc.SOF_ZMAN_ACHILAT_CHAMETZ || desc === hdesc.BIUR_CHAMETZ) {
+    return TIME_OF_DAY_MIDDAY;
+  }
+  // A minor fast begins at dawn, but Tish'a B'Av at sunset the day before.
+  // Latest Kiddush Levana is either before dawn or after nightfall.
+  if (desc === hdesc.FAST_BEGINS || ev.hasFlag('KIDDUSH_LEVANA')) {
+    // `eventTimeStr` is 24-hour local time; some engines format midnight as 24:00
+    const hour = Number.parseInt(ev.eventTimeStr, 10) % 24;
+    return hour < 12 ? TIME_OF_DAY_DAWN : TIME_OF_DAY_NIGHT;
+  }
+  return TIME_OF_DAY_NIGHT;
 }
 
 function compareTimeOfDay(a: Event, b: Event): number {

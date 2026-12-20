@@ -33,7 +33,6 @@ import {Event, flags} from './event.js';
 import {modernHolidaysForYear} from './modern.js';
 import {getSedra} from './sedra.js';
 import {staticHolidays, holidayDesc as hdesc} from './staticHolidays.js';
-import {TimedEvent} from './TimedEvent.js';
 import {YomKippurKatanEvent} from './YomKippurKatanEvent.js';
 import {
   HolidayEvent,
@@ -172,28 +171,13 @@ export const TIME_OF_DAY_EVENING = 6;
 export const TIME_OF_DAY_NIGHT = 7;
 
 /**
- * Approximate time of day of an event, used to order events on the same date.
- * Events of equal rank keep the order in which they were created, and timed
- * events of equal rank are ordered by their time.
- * - Dawn: Fast begins for a minor fast, and a Latest Kiddush Levana before
- *   noon (which is never later than _alot hashachar_)
- * - Morning: the parsha, special Shabbatot (tied to the Torah or Haftarah
- *   reading), minor fasts (which begin at dawn) and Birkat Hachamah
- *   (recited at sunrise)
- * - Molad and Shabbat Mevarchim, announced in synagogue after the Torah
- *   reading
- * - Day: everything else, including Yizkor and the Omer count
- * - Midday: the deadlines for eating and burning chametz
- * - Daily learning
- * - Evening: Erev holidays, Chanukah candle-lighting and Leil Selichot
- * - Night: other timed events such as candle-lighting, Havdalah,
- *   Fast ends, and a Latest Kiddush Levana after noon
+ * Rank of an untimed event for ordering events on the same date; see
+ * `timeOfDay` in `calendar.ts`, which also ranks `TimedEvent`s. Kept
+ * separate so that this module, whose holiday map never contains a
+ * `TimedEvent`, does not pull `zmanim` and `@hebcal/noaa` into bundles.
  * @internal
  */
-export function timeOfDay(ev: Event): number {
-  if (ev instanceof TimedEvent) {
-    return timedEventTimeOfDay(ev);
-  }
+export function untimedTimeOfDay(ev: Event): number {
   const desc = ev.getDesc();
   if (ev.hasAnyFlag('EREV', 'CHANUKAH_CANDLES') || desc === hdesc.LEIL_SELICHOT) {
     return TIME_OF_DAY_EVENING;
@@ -219,21 +203,6 @@ export function timeOfDay(ev: Event): number {
     return TIME_OF_DAY_LEARNING;
   }
   return TIME_OF_DAY_DAY;
-}
-
-function timedEventTimeOfDay(ev: TimedEvent): number {
-  const desc = ev.getDesc();
-  if (desc === hdesc.SOF_ZMAN_ACHILAT_CHAMETZ || desc === hdesc.BIUR_CHAMETZ) {
-    return TIME_OF_DAY_MIDDAY;
-  }
-  // A minor fast begins at dawn, but Tish'a B'Av at sunset the day before.
-  // Latest Kiddush Levana is either before dawn or after nightfall.
-  if (desc === hdesc.FAST_BEGINS || ev.hasFlag('KIDDUSH_LEVANA')) {
-    // `eventTimeStr` is 24-hour local time; some engines format midnight as 24:00
-    const hour = Number.parseInt(ev.eventTimeStr, 10) % 24;
-    return hour < 12 ? TIME_OF_DAY_DAWN : TIME_OF_DAY_NIGHT;
-  }
-  return TIME_OF_DAY_NIGHT;
 }
 
 function addStaticHolidays(map: MutableRdMap, year: number): void {
@@ -590,7 +559,7 @@ function makeYearEntry(year: number): YearEntry {
   }
 
   for (const arr of map.values()) {
-    arr.sort((a, b) => timeOfDay(a) - timeOfDay(b));
+    arr.sort((a, b) => untimedTimeOfDay(a) - untimedTimeOfDay(b));
   }
 
   const entry: YearEntry = {

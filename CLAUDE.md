@@ -89,6 +89,10 @@ For tree-shaking, prefer deep imports: `import {getHolidaysOnDate} from '@hebcal
   same trick used for `*.po.ts`. Direct `.json` imports would need a
   `with {type: 'json'}` attribute under `nodenext`; this sidesteps that. Generated
   `src/*.json.ts` files are gitignored — edit the `.json`.
+- **Don't use `const enum`; use plain `const` numbers** (e.g. `const SAT = 6;`).
+  Because `tsconfig.json` sets `isolatedModules`, a `const enum` is _not_ inlined:
+  it compiles to a runtime enum object with a reverse mapping, and each use becomes
+  a property lookup. Plain `const`s are inlined by terser and bundle smaller.
 
 ## Documentation conventions
 

@@ -1,5 +1,5 @@
 import {HDate, months, shortKislev} from '@hebcal/hdate';
-import {dateYomHaZikaron} from './modern.js';
+import {dateYomHaZikaron} from './modernDates.js';
 
 const NONE = 0;
 const HALF = 1;

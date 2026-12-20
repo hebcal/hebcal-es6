@@ -1,5 +1,5 @@
 import {daysInMonth, HDate, isLeapYear, months, monthsInYear} from '@hebcal/hdate';
-import {dateYomHaZikaron} from './modern.js';
+import {dateYomHaZikaron} from './modernDates.js';
 
 function range(start: number, end: number): readonly number[] {
   return Array.from({length: end - start + 1}, (_, i) => start + i);

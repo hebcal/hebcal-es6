@@ -1,63 +1,14 @@
 import {HDate, months} from '@hebcal/hdate';
 import {flags} from './event.js';
 import {HolidayEvent} from './HolidayEvent.js';
+import {dateYomHaShoah, dateYomHaZikaron} from './modernDates.js';
 import {holidayDesc as hdesc} from './staticHolidays.js';
 
-const enum Day {
-  SUN = 0,
-  TUE = 2,
-  THU = 4,
-  FRI = 5,
-  SAT = 6,
-}
+const THU = 4;
+const FRI = 5;
+const SAT = 6;
 
 const {NISAN, IYYAR, CHESHVAN} = months;
-
-/**
- * Yom HaShoah first observed in 1951.
- * When the actual date of Yom Hashoah falls on a Friday, the
- * state of Israel observes Yom Hashoah on the preceding
- * Thursday. When it falls on a Sunday, Yom Hashoah is observed
- * on the following Monday.
- * http://www.ushmm.org/remembrance/dor/calendar/
- */
-function dateYomHaShoah(year: number): HDate | null {
-  if (year < 5711) {
-    return null;
-  }
-  let nisan27dt = new HDate(27, NISAN, year);
-  if (nisan27dt.getDay() === Day.FRI) {
-    nisan27dt = new HDate(26, NISAN, year);
-  } else if (nisan27dt.getDay() === Day.SUN) {
-    nisan27dt = new HDate(28, NISAN, year);
-  }
-  return nisan27dt;
-}
-
-/**
- * Yom HaAtzma'ut only celebrated after 1948
- * @internal
- */
-export function dateYomHaZikaron(year: number): HDate | null {
-  if (year < 5708) {
-    return null;
-  }
-  let day: number;
-  const pesach = new HDate(15, NISAN, year);
-  const pdow = pesach.getDay();
-  if (pdow === Day.SUN) {
-    day = 2;
-  } else if (pdow === Day.SAT) {
-    day = 3;
-  } else if (year < 5764) {
-    day = 4;
-  } else if (pdow === Day.TUE) {
-    day = 5;
-  } else {
-    day = 4;
-  }
-  return new HDate(day, IYYAR, year);
-}
 
 /**
  * How to move a holiday that would otherwise fall on Shabbat (or Friday).
@@ -82,12 +33,12 @@ function postpone(hd: HDate, rule: Postponement | undefined): HDate {
   const dow = hd.getDay();
   switch (rule) {
     case 'friSatToThu':
-      return dow === Day.FRI || dow === Day.SAT ? hd.onOrBefore(Day.THU) : hd;
+      return dow === FRI || dow === SAT ? hd.onOrBefore(THU) : hd;
     case 'friSatToSun':
-      if (dow === Day.FRI) return hd.next().next();
-      return dow === Day.SAT ? hd.next() : hd;
+      if (dow === FRI) return hd.next().next();
+      return dow === SAT ? hd.next() : hd;
     case 'satToSun':
-      return dow === Day.SAT ? hd.next() : hd;
+      return dow === SAT ? hd.next() : hd;
     case undefined:
       return hd;
     default:
