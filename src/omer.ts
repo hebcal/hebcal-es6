@@ -1,4 +1,4 @@
-import {HDate, Locale, gematriya} from '@hebcal/hdate';
+import {HDate, Locale, gematriya, months} from '@hebcal/hdate';
 import {Event, flags} from './event.js';
 import './locale.js'; // Adds Hebrew and Ashkenazic translations
 import sefira from './sefira.json.js';
@@ -56,6 +56,25 @@ const sefirot = {
     pfxWords: null,
   },
 } as const;
+
+/**
+ * Day of the Omer (1-49) for a Hebrew date, or 0 if it is not during the Omer.
+ * The Omer runs from 16 Nisan through 5 Sivan. Nisan always has 30 days
+ * and Iyyar always has 29, so the count follows from month and day alone.
+ */
+export function getOmerDay(hd: HDate): number {
+  const dd = hd.getDate();
+  switch (hd.getMonth()) {
+    case months.NISAN:
+      return dd >= 16 ? dd - 15 : 0; // 1-15
+    case months.IYYAR:
+      return dd + 15; // 16-44
+    case months.SIVAN:
+      return dd <= 5 ? dd + 44 : 0; // 45-49
+    default:
+      return 0;
+  }
+}
 
 function checkDay(omerDay: number): void {
   if (omerDay < 1 || omerDay > 49) {
