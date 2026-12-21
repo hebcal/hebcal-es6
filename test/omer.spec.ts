@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {OmerEvent, OmerLang} from '../src/omer.js';
+import {OmerEvent, OmerLang, getOmerDay} from '../src/omer.js';
 import {HDate} from '@hebcal/hdate';
 
 test('render', () => {
@@ -465,4 +465,21 @@ test('getAnaBekoachWord', () => {
   // day 49: acrostic abbreviation for verse 7 (last day of the Omer)
   const ev49 = new OmerEvent(new HDate(3, 'Sivan', 5785), 49);
   expect(ev49.getAnaBekoachWord()).toBe('שק״ו צי״ת');
+});
+
+test('getOmerDay', () => {
+  for (const year of [5784, 5785, 5786]) {
+    const begin = new HDate(16, 'Nisan', year).abs();
+    for (let abs = begin - 20; abs <= begin + 70; abs++) {
+      const hd = new HDate(abs);
+      const n = abs - begin + 1;
+      const expected = n >= 1 && n <= 49 ? n : 0;
+      expect(getOmerDay(hd)).toBe(expected);
+    }
+  }
+  expect(getOmerDay(new HDate(15, 'Nisan', 5786))).toBe(0);
+  expect(getOmerDay(new HDate(16, 'Nisan', 5786))).toBe(1);
+  expect(getOmerDay(new HDate(5, 'Sivan', 5786))).toBe(49);
+  expect(getOmerDay(new HDate(6, 'Sivan', 5786))).toBe(0);
+  expect(getOmerDay(new HDate(1, 'Tishrei', 5786))).toBe(0);
 });

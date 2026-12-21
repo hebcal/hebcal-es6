@@ -32,7 +32,7 @@ import {KiddushLevanaEvent, makeKiddushLevanaEvent} from './KiddushLevanaEvent.j
 import {ChanukahEvent, HolidayEvent} from './HolidayEvent.js';
 import {MevarchimChodeshEvent} from './MevarchimChodeshEvent.js';
 import {MoladEvent, Molad} from './molad.js';
-import {OmerEvent} from './omer.js';
+import {OmerEvent, getOmerDay} from './omer.js';
 import {Zmanim} from './zmanim.js';
 import {Location} from './location.js';
 import {holidayDesc as hdesc} from './staticHolidays.js';
@@ -214,8 +214,6 @@ export function calendarImpl(options: CalOptions, allowSparse: boolean): Event[]
   const evts: Event[] = [];
   let sedra: Sedra | undefined;
   let holidaysYear: HolidayYearRdMap | undefined;
-  let beginOmer = -1;
-  let endOmer = -1;
   let currentYear = -1;
   let yearStartAbs = 0;
   let yearEndAbs = -1;
@@ -255,10 +253,6 @@ export function calendarImpl(options: CalOptions, allowSparse: boolean): Event[]
       yearEndAbs = hebrew2abs(hyear + 1, months.TISHREI, 1) - 1;
       if (options.sedrot) {
         sedra = getSedra(currentYear, il);
-      }
-      if (options.omer) {
-        beginOmer = hebrew2abs(currentYear, NISAN, 16);
-        endOmer = hebrew2abs(currentYear, SIVAN, 5);
       }
     }
     const prevEventsLength = evts.length;
@@ -320,10 +314,11 @@ export function calendarImpl(options: CalOptions, allowSparse: boolean): Event[]
         evts.push(...events);
       }
     }
-    if (options.omer && abs >= beginOmer && abs <= endOmer) {
-      const omer = abs - beginOmer + 1;
-      const omerEv = makeOmerEvent(hd, omer, options);
-      evts.push(omerEv);
+    if (options.omer) {
+      const omerEv = makeOmerEvent(hd, options);
+      if (omerEv) {
+        evts.push(omerEv);
+      }
     }
     if (!candlesEv && options.candlelighting && (isFriday || isSaturday)) {
       candlesEv = makeCandleEvent(undefined, hd, options, isFriday, isSaturday);
@@ -966,7 +961,16 @@ function makeDailyLearning(
   return evts;
 }
 
-function makeOmerEvent(hd: HDate, omerDay: number, options: CalOptions) {
+/**
+ * Returns an `OmerEvent` for a Hebrew date during the Omer, else `null`.
+ * With candle-lighting enabled, the event's alarm is set to the previous
+ * evening's tzeit, when the count is said.
+ */
+function makeOmerEvent(hd: HDate, options: CalOptions): OmerEvent | null {
+  const omerDay = getOmerDay(hd);
+  if (!omerDay) {
+    return null;
+  }
   const omerEv = new OmerEvent(hd, omerDay);
   if (options.candlelighting) {
     const location = options.location!;
