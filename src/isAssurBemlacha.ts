@@ -18,7 +18,7 @@ import {isYomTov} from './isYomTov.js';
  * tzais calculation). The Israel/Diaspora schedule comes from
  * `location.getIsrael()`.
  *
- * Throws if sunset cannot be calculated for the given location
+ * Throws if sunset or *tzais* cannot be calculated for the given location
  * (e.g. polar regions).
  * @example
  * import {isAssurBemlacha, Location} from '@hebcal/core';
@@ -62,6 +62,9 @@ export function isAssurBemlacha(
   if (dow === 6 || isYomTov(hd, il)) {
     const tzais = zmanim.tzeit();
     const tzaisMillis = tzais.getTime();
+    if (Number.isNaN(tzaisMillis)) {
+      throw new Error('Could not determine tzais');
+    }
     return currentMillis <= tzaisMillis;
   }
   return false;
