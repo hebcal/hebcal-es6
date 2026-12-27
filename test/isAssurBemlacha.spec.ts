@@ -50,3 +50,17 @@ test('YK', () => {
 test('Motzei YK', () => {
   expect(checkTime('2020-09-28T23:52:14.987Z')).toBe(false);
 });
+
+// In June the sun stays less than 8.5 degrees below the horizon all night
+test('sat without tzais', () => {
+  const loc = new Location(
+    59.3293,
+    18.0686,
+    false,
+    'Europe/Stockholm',
+    'Stockholm'
+  );
+  expect(() =>
+    isAssurBemlacha(new Date('2026-06-20T10:00:00Z'), loc, false)
+  ).toThrow('Could not determine tzais');
+});
