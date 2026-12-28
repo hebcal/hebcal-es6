@@ -26,11 +26,13 @@ test('heb-month', () => {
     month: 'Iyyar',
   };
   const events = calendar(options);
-  expect(events).toHaveLength(7);
+  expect(events).toHaveLength(6);
   expect(events[0].getDesc()).toBe('Rosh Chodesh Iyyar');
   expect(gregDtString(events[0])).toBe('4/25/2020');
   expect(events[4].getDesc()).toBe('Lag BaOmer');
   expect(gregDtString(events[4])).toBe('5/12/2020');
+  // Rosh Chodesh Sivan (5/24/2020) belongs to the next month
+  expect(events.map(ev => ev.getDesc())).not.toContain('Rosh Chodesh Sivan');
 });
 
 test('greg-month', () => {
@@ -131,7 +133,7 @@ test('omer-only', () => {
     omer: true,
   };
   const events = calendar(options);
-  expect(events).toHaveLength(30);
+  expect(events).toHaveLength(29);
   const ev0 = events[0] as OmerEvent;
   expect(gregDtString(ev0)).toBe('4/29/1968');
   expect(ev0.flagNames()).toEqual(['OMER_COUNT']);

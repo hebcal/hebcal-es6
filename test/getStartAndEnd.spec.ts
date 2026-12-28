@@ -1,10 +1,31 @@
 import {expect, test} from 'vitest';
+import {HDate, months} from '@hebcal/hdate';
 import {getStartAndEnd} from '../src/getStartAndEnd.js';
 
 test('getStartAndEnd-2digit', () => {
   const [start, end] = getStartAndEnd({year: 88});
   expect(start).toBe(31777);
   expect(end).toBe(32142);
+});
+
+test('getStartAndEnd-hebrew-month', () => {
+  // Iyyar 5780 has 29 days: it must end on 29 Iyyar, not on 1 Sivan
+  const [start, end] = getStartAndEnd({
+    year: 5780,
+    isHebrewYear: true,
+    month: 'Iyyar',
+  });
+  expect(start).toBe(new HDate(1, months.IYYAR, 5780).abs());
+  expect(end).toBe(new HDate(29, months.IYYAR, 5780).abs());
+  expect(new HDate(end + 1).toString()).toBe('1 Sivan 5780');
+  // Nisan 5780 has 30 days
+  const [start2, end2] = getStartAndEnd({
+    year: 5780,
+    isHebrewYear: true,
+    month: 'Nisan',
+  });
+  expect(end2 - start2 + 1).toBe(30);
+  expect(new HDate(end2).toString()).toBe('30 Nisan 5780');
 });
 
 test('getStartAndEnd-throw', () => {
