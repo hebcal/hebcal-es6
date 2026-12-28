@@ -106,7 +106,7 @@ function startEndHebrew(
   const startDate = new HDate(1, theMonth || TISHREI, theYear);
   let startAbs = startDate.abs();
   const endAbs = theMonth
-    ? startAbs + startDate.daysInMonth()
+    ? startAbs + startDate.daysInMonth() - 1
     : new HDate(1, TISHREI, theYear + numYears).abs() - 1;
   // for full Hebrew year, start on Erev Rosh Hashana which
   // is technically in the previous Hebrew year
