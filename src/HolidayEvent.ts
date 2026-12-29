@@ -19,8 +19,16 @@ import './locale.js'; // Adds Hebrew and Ashkenazic translations
  *   `"Pesach"`).
  * - {@link HolidayEvent.url} returns a `https://www.hebcal.com/holidays/...`
  *   link for the holiday.
+ *
+ * Holiday events are cached and shared between callers, so those returned by
+ * {@link calendar}, {@link getHolidaysOnDate} and
+ * {@link getHolidaysForYearArray} are frozen: assigning to a property such as
+ * `memo` throws a `TypeError`.
  */
 export class HolidayEvent extends Event {
+  declare readonly emoji?: string;
+  declare readonly memo?: string;
+  declare readonly alarm?: Date | string | boolean;
   /** During Sukkot or Pesach */
   readonly cholHaMoedDay?: number;
   /**
@@ -178,13 +186,9 @@ export class ChanukahEvent extends HolidayEvent {
    * @param chanukahDay should be undefined for 1st night of Chanukah
    */
   constructor(date: HDate, desc: string, mask: number, chanukahDay?: number) {
-    super(date, desc, mask);
+    const digit = chanukahDay === 8 ? '' : KEYCAP_DIGITS[(chanukahDay || 0) + 1];
+    super(date, desc, mask, {emoji: chanukahEmoji + digit});
     this.chanukahDay = chanukahDay;
-    this.emoji = chanukahEmoji;
-    if (chanukahDay !== 8) {
-      const candles = chanukahDay ? chanukahDay + 1 : 1;
-      this.emoji += KEYCAP_DIGITS[candles];
-    }
   }
   override urlDateSuffix(): string {
     const dt = this.greg();

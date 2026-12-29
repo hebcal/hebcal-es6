@@ -67,6 +67,9 @@ export function getStartAndEnd(options: CalOptions): number[] {
   }
   const theMonth = getMonth(options);
   const numYears = Number(options.numYears) || 1;
+  if (numYears < 1) {
+    throw new RangeError(`Invalid options.numYears ${options.numYears}`);
+  }
   if (numYears > MAX_NUM_YEARS) {
     throw new RangeError(`options.numYears exceeds ${MAX_NUM_YEARS}`);
   }

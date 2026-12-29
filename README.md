@@ -460,12 +460,24 @@ If you load `dist/bundle.js` or `dist/bundle.min.js` with a `<script>` tag,
   such as `'4'`. A name such as `'April'`, and `0`, used to return the whole year, and now
   throw a `RangeError`. Hebrew month names still work when `isHebrewYear` is `true`.
 
-**`calendar()` now throws in two more cases:**
+**`calendar()` now throws in three more cases:**
 
 - `numYears` greater than 1 together with `month`. `numYears` used to be ignored. Call
   `calendar()` once per year to get the same month of several years.
 - `start` after `end`. This used to return an empty array or throw an unclear error,
   depending on the other options.
+- a negative `numYears`. This also used to return an empty array or throw an unclear error.
+
+**Holiday events are read-only.** They are cached and shared, so a change such as
+`ev.memo = '...'` used to show up in later calls too. Now it throws a `TypeError`. This
+applies to holidays from `calendar()`, `getHolidaysOnDate()` and
+`getHolidaysForYearArray()`. To change `memo`, `emoji` or `alarm`, make a copy:
+
+```javascript
+const copy = Object.assign(Object.create(Object.getPrototypeOf(ev)), ev, {
+  memo: 'Seder at 7pm',
+});
+```
 
 ### `HebrewCalendar` is deprecated
 

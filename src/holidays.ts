@@ -50,6 +50,8 @@ import {
  * returned (e.g. on the second day of a Yom Tov, both `"Pesach II"` for
  * Diaspora and any Israel-only events). Pass `true` or `false` to filter
  * to a single schedule.
+ *
+ * The events are cached and shared between callers, so they are frozen.
  * @example
  * import {getHolidaysOnDate, HDate, months} from '@hebcal/core';
  * const events = getHolidaysOnDate(new HDate(15, months.NISAN, 5784), false);
@@ -82,7 +84,7 @@ export function getHolidaysOnDate(
   const events = entry.map.get(abs);
   // if il isn't a boolean return both diaspora + IL for day
   if (il === undefined || events === undefined) {
-    return events;
+    return events?.slice(); // the caller must not modify the cached array
   }
   return events.filter(ev => ev.observedIn(il));
 }
@@ -529,6 +531,9 @@ function makeYearEntry(year: number): YearEntry {
 
   for (const arr of map.values()) {
     arr.sort((a, b) => untimedTimeOfDay(a) - untimedTimeOfDay(b));
+    // shared between callers (the freeze is shallow, so HDate can still
+    // cache its R.D. day number)
+    arr.forEach(Object.freeze);
   }
 
   const entry: YearEntry = {
@@ -577,6 +582,8 @@ function getBirkatHaChama(year: number): number | undefined {
  * Includes Rosh Chodesh, fasts, special Shabbatot, modern holidays, etc.,
  * but does not generate candle-lighting times, Torah readings, or Omer days.
  * Use {@link calendar} for those.
+ *
+ * The events are cached and shared between callers, so they are frozen.
  * @example
  * import {getHolidaysForYearArray} from '@hebcal/core';
  * const events = getHolidaysForYearArray(5784, false);

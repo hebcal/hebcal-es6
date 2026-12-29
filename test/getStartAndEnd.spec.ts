@@ -109,3 +109,11 @@ test('getStartAndEnd throws when numYears is combined with month', () => {
     getStartAndEnd({year: 2026, month: 4})
   );
 });
+
+test('getStartAndEnd throws for negative numYears', () => {
+  for (const isHebrewYear of [false, true]) {
+    expect(() => getStartAndEnd({year: 5786, isHebrewYear, numYears: -1})).toThrow(
+      new RangeError('Invalid options.numYears -1')
+    );
+  }
+});

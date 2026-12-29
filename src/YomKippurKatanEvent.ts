@@ -19,10 +19,12 @@ export class YomKippurKatanEvent extends HolidayEvent {
     super(
       date,
       `${ykk} ${nextMonthName}`,
-      flags.MINOR_FAST | flags.YOM_KIPPUR_KATAN
+      flags.MINOR_FAST | flags.YOM_KIPPUR_KATAN,
+      {
+        memo: `Minor Day of Atonement on the day preceeding Rosh Chodesh ${nextMonthName}`,
+      }
     );
     this.nextMonthName = nextMonthName;
-    this.memo = `Minor Day of Atonement on the day preceeding Rosh Chodesh ${nextMonthName}`;
   }
 
   override basename(): string {
