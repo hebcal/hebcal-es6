@@ -34,11 +34,12 @@ export type CalOptions = {
    */
   month?: number | string;
   /**
-   * generate calendar for multiple years (default 1, maximum 2000)
+   * generate calendar for multiple years (default 1, maximum 2000).
+   * A value other than 1 cannot be combined with `month`.
    */
   numYears?: number;
   /**
-   * use specific start date (requires end date)
+   * use specific start date (requires end date, and must not be after it)
    */
   start?: number | HDate | Date;
   /**

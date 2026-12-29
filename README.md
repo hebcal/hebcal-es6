@@ -460,6 +460,13 @@ If you load `dist/bundle.js` or `dist/bundle.min.js` with a `<script>` tag,
   such as `'4'`. A name such as `'April'`, and `0`, used to return the whole year, and now
   throw a `RangeError`. Hebrew month names still work when `isHebrewYear` is `true`.
 
+**`calendar()` now throws in two more cases:**
+
+- `numYears` greater than 1 together with `month`. `numYears` used to be ignored. Call
+  `calendar()` once per year to get the same month of several years.
+- `start` after `end`. This used to return an empty array or throw an unclear error,
+  depending on the other options.
+
 ### `HebrewCalendar` is deprecated
 
 It still works in version 7. Replace each static method with the function of the same
