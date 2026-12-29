@@ -27,6 +27,7 @@ import {DailyLearning} from '../src/DailyLearning.js';
 import {getHolidaysOnDate, getHolidaysForYearArray} from '../src/holidays.js';
 import {isAveilut} from '../src/isAveilut.js';
 import {isFastDay} from '../src/isFastDay.js';
+import {eruvTavshilin} from '../src/eruvTavshilin.js';
 import {isYomTov} from '../src/isYomTov.js';
 import {parshaYear} from '../src/parshaYear.js';
 import {reformatTimeStr} from '../src/reformatTimeStr.js';
@@ -166,9 +167,9 @@ test('hebcal.ts + holidays.ts getHolidaysOnDate() example', () => {
   ]);
 });
 
-test('hebcal.ts eruvTavshilin() example', () => {
-  expect(HebrewCalendar.eruvTavshilin(new Date(2024, 9, 16), false)).toBe(true);
-  expect(HebrewCalendar.eruvTavshilin(new Date(2024, 9, 16), true)).toBe(false);
+test('eruvTavshilin.ts eruvTavshilin() example', () => {
+  expect(eruvTavshilin(new Date(2024, 9, 16), false)).toBe(true);
+  expect(eruvTavshilin(new Date(2024, 9, 16), true)).toBe(false);
 });
 
 test('hebcal.ts + reformatTimeStr.ts reformatTimeStr() example', () => {

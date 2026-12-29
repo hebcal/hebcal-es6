@@ -15,18 +15,15 @@ yahrzeits, birthdays and anniversaries.
 Most work starts with the [`calendar()`](https://hebcal.github.io/api/core/functions/calendar.html)
 function and the [`HDate`](https://hebcal.github.io/api/hdate/classes/HDate.html) class.
 
-Nearly everything is available as a standalone function — `calendar()`,
-`getHolidaysOnDate()`, `getSedra()`, `tachanun()`, `hallel()`, `reformatTimeStr()` — and the
-examples here use that form, since importing only what you need is what lets a
-bundler drop the rest. The same functions are also reachable as static methods on
-[`HebrewCalendar`](https://hebcal.github.io/api/core/classes/HebrewCalendar.html).
+The calculations are standalone functions — `calendar()`, `getHolidaysOnDate()`,
+`getSedra()`, `tachanun()`, `hallel()` and so on — since importing only
+what you need is what lets a bundler drop the rest. The `HebrewCalendar` class, which
+offers the same functions as static methods, is
+[deprecated](#hebrewcalendar-is-deprecated).
 
 Yahrzeits and birthdays are standalone functions too, but they live in
 `@hebcal/hdate` rather than here — import `yahrzeit()` and
 `birthdayOrAnniversary()` from there directly.
-`HebrewCalendar.getYahrzeit()` and `.getBirthdayOrAnniversary()` are thin
-wrappers over them. A few odds and ends remain class-only:
-`eruvTavshilin()` and `getHolidaysForYear()`.
 
 ## Installation
 
@@ -275,8 +272,7 @@ These are two different calculations, not one function with a flag, because the
 customs genuinely differ. Both follow "Calendrical Calculations" by Reingold and
 Dershowitz.
 
-Both live in `@hebcal/hdate`; `HebrewCalendar` exposes them as wrappers for
-convenience.
+Both live in `@hebcal/hdate`.
 
 ```javascript
 import {birthdayOrAnniversary, yahrzeit} from '@hebcal/hdate';
@@ -417,6 +413,22 @@ polyfill yourself.
   sun. Results change only for a horizon that varies by direction: usually by seconds, but
   by a minute or more for a steep horizon at high latitude.
 - Times based on degrees, such as `tzeit()`, and the molad are the same.
+
+### `HebrewCalendar` is deprecated
+
+It still works in version 7. Replace each static method with the function of the same
+name, imported from `@hebcal/core`. These are the exceptions:
+
+| Deprecated                                  | Use instead                                          |
+| ------------------------------------------- | ---------------------------------------------------- |
+| `HebrewCalendar.getYahrzeit()`              | `yahrzeit()` from `@hebcal/hdate`                    |
+| `HebrewCalendar.getBirthdayOrAnniversary()` | `birthdayOrAnniversary()` from `@hebcal/hdate`       |
+| `HebrewCalendar.getHolidaysForYear()`       | `getHolidaysForYearArray()` or `getHolidaysOnDate()` |
+| `HebrewCalendar.version()`                  | `version`, which is a string and not a function      |
+
+`getHolidaysForYear()` returned a `Map` of both schedules, including a few days of the
+adjacent years. `getHolidaysForYearArray(year, il)` returns one schedule, in date order,
+for that Hebrew year only.
 
 ## Usage
 
