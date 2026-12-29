@@ -1,4 +1,3 @@
-import 'temporal-polyfill/global';
 import {Event, flags} from './event.js';
 import {CalOptions} from './CalOptions.js';
 import {getMonthName, HDate, Locale, pad2} from '@hebcal/hdate';
@@ -57,6 +56,9 @@ function getHebrewTimeOfDay(hour: number): string {
   return night;
 }
 
+const MINUTE_MILLIS = 60 * 1000;
+const HOUR_MILLIS = 60 * MINUTE_MILLIS;
+
 /**
  * Represents a *molad* — the calculated moment when the new moon is "born"
  * for a given Hebrew month.
@@ -77,7 +79,6 @@ export class Molad {
   private readonly m: MoladBase;
   private readonly year: number;
   private readonly month: number;
-  private instant?: Temporal.ZonedDateTime;
 
   /**
    * Calculates the molad for a given Hebrew year and month.
@@ -144,37 +145,41 @@ export class Molad {
     return this.m.chalakim;
   }
   /**
-   * Returns the moment of the molad as a `Temporal.ZonedDateTime` in the `UTC` zone.
+   * Returns the moment of the molad.
    *
    * The molad is computed in Jerusalem *standard* time and then converted, so the
-   * returned instant is correct year-round; only the zone of the returned object
-   * is `UTC`. This method subtracts 20.94 minutes (20 minutes and 56.496 seconds)
+   * returned moment is correct year-round. This method subtracts 20.94 minutes (20 minutes and 56.496 seconds)
    * from the computed time — Har Habayis, at longitude 35.2354°, is 5.2354° away
    * from the multiple-of-15 timezone longitude — to get to standard time. Daylight
-   * savings time is intentionally not applied; adjust when formatting for display.
+   * savings time is intentionally not applied. A `Date` carries no time zone, so
+   * supply one when formatting it for display.
    *
-   * The returned value is cached after the first call.
+   * Each call returns a new `Date`.
    * @example
    * import {Molad, months} from '@hebcal/core';
    * const m = new Molad(5784, months.NISAN);
-   * const zdt = m.getInstant();
-   * console.log(zdt.toString()); // '2024-04-08T20:36:26.837+00:00[UTC]'
-   * @return the `Temporal.ZonedDateTime` representing the moment of the molad
+   * console.log(m.getInstant().toISOString()); // '2024-04-08T20:36:26.837Z'
+   * @return the `Date` representing the moment of the molad
    */
-  getInstant(): Temporal.ZonedDateTime {
-    this.instant ??= getMoladAsDate(this.m);
-    return this.instant;
+  getInstant(): Date {
+    return getMoladAsDate(this.m);
+  }
+  /**
+   * Returns the moment `millis` milliseconds after the molad. This is elapsed
+   * time, so it is not affected by changes to or from daylight saving time.
+   */
+  private millisAfterMolad(millis: number): Date {
+    return new Date(this.getInstant().getTime() + millis);
   }
   /**
    * Returns the earliest time of _Kiddush Levana_ calculated as 3 days after the molad. This method returns the time
    * even if it is during the day when _Kiddush Levana_ can't be said. Callers of this method should consider
    * displaying the next _tzais_ if the zman is between _alos_ and _tzais_.
    *
-   * @return the Temporal.ZonedDateTime representing the moment 3 days after the molad.
+   * @return the `Date` representing the moment 3 days after the molad.
    */
-  getTchilasZmanKidushLevana3Days(): Temporal.ZonedDateTime {
-    const zdt = this.getInstant();
-    return zdt.add({hours: 72});
+  getTchilasZmanKidushLevana3Days(): Date {
+    return this.millisAfterMolad(72 * HOUR_MILLIS);
   }
 
   /**
@@ -184,11 +189,10 @@ export class Molad {
    * even if it is during the day when _Kiddush Levana_ can't be said. Callers of this method should consider
    * displaying the next _tzais_ if the zman is between _alos_ and _tzais_.
    *
-   * @return the Temporal.ZonedDateTime representing the moment 7 days after the molad.
+   * @return the `Date` representing the moment 7 days after the molad.
    */
-  getTchilasZmanKidushLevana7Days(): Temporal.ZonedDateTime {
-    const zdt = this.getInstant();
-    return zdt.add({hours: 168});
+  getTchilasZmanKidushLevana7Days(): Date {
+    return this.millisAfterMolad(168 * HOUR_MILLIS);
   }
 
   /**
@@ -199,19 +203,14 @@ export class Molad {
    * even if it is during the day when _Kiddush Levana_ can't be said. Callers of this method should consider
    * displaying _alos_ before this time if the zman is between _alos_ and _tzais_.
    *
-   * @return the Temporal.ZonedDateTime representing the moment halfway between molad and molad.
+   * @return the `Date` representing the moment halfway between molad and molad.
    */
-  getSofZmanKidushLevanaBetweenMoldos(): Temporal.ZonedDateTime {
-    const zdt = this.getInstant();
+  getSofZmanKidushLevanaBetweenMoldos(): Date {
     // add half the time between molad and molad (half of 29 days, 12 hours and 793 chalakim (44 minutes, 3.3
-    // seconds), or 14 days, 18 hours, 22 minutes and 666 milliseconds). Add it as hours, not days, to avoid
-    // DST/ST crossover issues.
-    return zdt.add({
-      hours: 24 * 14 + 18,
-      minutes: 22,
-      seconds: 1,
-      milliseconds: 666,
-    });
+    // seconds), or 14 days, 18 hours, 22 minutes and 1.666 seconds).
+    return this.millisAfterMolad(
+      (24 * 14 + 18) * HOUR_MILLIS + 22 * MINUTE_MILLIS + 1666
+    );
   }
 
   /**
@@ -226,12 +225,10 @@ export class Molad {
    * the day when _Kiddush Levana_ can't be said. Callers of this method should consider displaying _alos_
    * before this time if the zman is between _alos_ and _tzais_.
    *
-   * @return the Temporal.ZonedDateTime representing the moment 15 days after the molad.
+   * @return the `Date` representing the moment 15 days after the molad.
    */
-  getSofZmanKidushLevana15Days(): Temporal.ZonedDateTime {
-    const zdt = this.getInstant();
-    // 15 days after the molad. Add it as hours, not days, to avoid DST/ST crossover issues.
-    return zdt.add({hours: 24 * 15});
+  getSofZmanKidushLevana15Days(): Date {
+    return this.millisAfterMolad(24 * 15 * HOUR_MILLIS);
   }
 
   /**

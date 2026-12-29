@@ -6,7 +6,7 @@ import {HDate} from '@hebcal/hdate';
 // =============================================================================
 // Kiddush Levana tests for Zmanim
 // Molad Shevat 5786 occurs on 29 Tevet 5786 - 15 hours, 6 minutes, 11 chalakim
-// Exact instant at '2026-01-18T12:45:40.170Z'
+// Exact moment is '2026-01-18T12:45:40.170Z'
 //
 // Key date mappings (Gregorian → Hebrew):
 //   Jan 17  → 28 Tevet    Jan 18  → 29 Tevet    Jan 19  → 1  Shevat
@@ -50,9 +50,9 @@ test('KiddushLevana: getZmanMolad returns molad on the day it occurs', () => {
   const [hd, zmanim] = makeCalendar(2026, 1, 18);
   expect(hd.getDate()).toBe(29);
 
-  const zdt = zmanim.getZmanMolad();
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).toBe('2026-01-18T07:45:40.17-05:00[America/New_York]');
+  const zman = zmanim.getZmanMolad();
+  expect(zman).not.toBeNull();
+  expect(zman!.toISOString()).toBe('2026-01-18T12:45:40.170Z');
 });
 
 test('KiddushLevana: getZmanMolad returns null on day 28 when molad is next day', () => {
@@ -76,9 +76,9 @@ test('KiddushLevana: getZmanMolad forwards to next month on day 29', () => {
   const [hd, zmanim] = makeCalendar(2025, 12, 19);
   expect(hd.getDate()).toBe(29);
 
-  const zdt = zmanim.getZmanMolad();
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).toBe('2025-12-19T19:01:36.837-05:00[America/New_York]');
+  const zman = zmanim.getZmanMolad();
+  expect(zman).not.toBeNull();
+  expect(zman!.toISOString()).toBe('2025-12-20T00:01:36.837Z');
 });
 
 // ---------------------------------------------------------------------------
@@ -89,9 +89,9 @@ test('KiddushLevana: 3days returns value on day 3 of month', () => {
   const [hd, zmanim] = makeCalendar(2026, 1, 21);
   expect(hd.getDate()).toBe(3);
 
-  const zdt = zmanim.getTchilasZmanKidushLevana3Days();
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).toBe('2026-01-21T07:45:40.17-05:00[America/New_York]');
+  const zman = zmanim.getTchilasZmanKidushLevana3Days();
+  expect(zman).not.toBeNull();
+  expect(zman!.toISOString()).toBe('2026-01-21T12:45:40.170Z');
 });
 
 test('KiddushLevana: 3days returns null for day 6 through 29', () => {
@@ -113,27 +113,26 @@ test('KiddushLevana: 3days returns null on day 1 when zman is on a different day
 test('KiddushLevana: 3days with alos/tzais returns actual time when zman is between alos and tzais', () => {
   const [hd, zmanim] = makeCalendar(2026, 4, 19);
   expect(hd.getDate()).toBe(2);
-  const alos = zmanim.alotHaShachar72zdt();
-  expect(alos).not.toBeNull();
-  expect(alos!.toString()).toBe('2026-04-19T05:49:57.493-04:00[America/New_York]');
+  const alos = zmanim.alotHaShachar72();
+  expect(alos.toISOString()).toBe('2026-04-19T09:49:57.000Z');
   const tzais = zmanim.tzeit72();
   expect(tzais).not.toBeNull();
-  expect(tzais!.toString()).toBe('2026-04-19T21:23:48.732-04:00[America/New_York]');
-  const zdt = zmanim.getTchilasZmanKidushLevana3Days(alos, tzais);
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).toBe('2026-04-19T22:57:50.17-04:00[America/New_York]');
+  expect(tzais!.toISOString()).toBe('2026-04-20T01:23:48.360Z');
+  const zman = zmanim.getTchilasZmanKidushLevana3Days(alos, tzais);
+  expect(zman).not.toBeNull();
+  expect(zman!.toISOString()).toBe('2026-04-20T02:57:50.170Z');
 });
 
 test('KiddushLevana: 3days with alos/tzais returns tzais when zman midday', () => {
   // Jan 21, 2026 = 3 Shevat; 3 days after molad is ~14:45 Jerusalem (daytime)
   const [hd, zmanim] = makeCalendar(2026, 1, 21);
   expect(hd.getDate()).toBe(3);
-  const alos = zmanim.alotHaShachar72zdt();
+  const alos = zmanim.alotHaShachar72();
   const tzais = zmanim.tzeit72();
 
-  const zdt = zmanim.getTchilasZmanKidushLevana3Days(alos, tzais);
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).toBe(tzais!.toString());
+  const zman = zmanim.getTchilasZmanKidushLevana3Days(alos, tzais);
+  expect(zman).not.toBeNull();
+  expect(zman).toEqual(tzais);
 });
 
 test('KiddushLevana: 3days exercises day-30 forward logic', () => {
@@ -153,9 +152,9 @@ test('KiddushLevana: 7days returns value on day 7 of month', () => {
   const [hd, zmanim] = makeCalendar(2026, 1, 25);
   expect(hd.getDate()).toBe(7);
 
-  const zdt = zmanim.getTchilasZmanKidushLevana7Days();
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).toBe('2026-01-25T07:45:40.17-05:00[America/New_York]');
+  const zman = zmanim.getTchilasZmanKidushLevana7Days();
+  expect(zman).not.toBeNull();
+  expect(zman!.toISOString()).toBe('2026-01-25T12:45:40.170Z');
 });
 
 test('KiddushLevana: 7days returns null for day < 4', () => {
@@ -186,12 +185,12 @@ test('KiddushLevana: 7days with alos/tzais returns tzais when zman is during the
   // Jan 25, 2026 = 7 Shevat; 7 days after molad is ~14:45 Jerusalem (daytime)
   const [hd, zmanim] = makeCalendar(2026, 1, 25);
   expect(hd.getDate()).toBe(7);
-  const alos = zmanim.alotHaShachar72zdt();
+  const alos = zmanim.alotHaShachar72();
   const tzais = zmanim.tzeit72();
 
-  const zdt = zmanim.getTchilasZmanKidushLevana7Days(alos, tzais);
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).toBe(tzais!.toString());
+  const zman = zmanim.getTchilasZmanKidushLevana7Days(alos, tzais);
+  expect(zman).not.toBeNull();
+  expect(zman).toEqual(tzais);
 });
 
 // ---------------------------------------------------------------------------
@@ -202,9 +201,9 @@ test('KiddushLevana: betweenMoldos returns value on day 15 of month', () => {
   const [hd, zmanim] = makeCalendar(2026, 2, 2);
   expect(hd.getDate()).toBe(15);
 
-  const zdt = zmanim.getSofZmanKidushLevanaBetweenMoldos();
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).toBe('2026-02-02T02:07:41.836-05:00[America/New_York]');
+  const zman = zmanim.getSofZmanKidushLevanaBetweenMoldos();
+  expect(zman).not.toBeNull();
+  expect(zman!.toISOString()).toBe('2026-02-02T07:07:41.836Z');
 });
 
 test('KiddushLevana: betweenMoldos returns null for day < 11', () => {
@@ -224,24 +223,24 @@ test('KiddushLevana: betweenMoldos returns null for day > 16', () => {
 test('KiddushLevana: betweenMoldos with alos/tzais returns alos when zman is during the day', () => {
   // Sep 26, 2026 = 15th of Tishrei, 5787
   const [_, zmanim] = makeCalendar(2026, 9, 26);
-  const alos = zmanim.alotHaShachar72zdt();
+  const alos = zmanim.alotHaShachar72();
   const tzais = zmanim.tzeit72();
 
-  const zdt = zmanim.getSofZmanKidushLevanaBetweenMoldos(alos, tzais);
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).toBe(alos!.toString());
+  const zman = zmanim.getSofZmanKidushLevanaBetweenMoldos(alos, tzais);
+  expect(zman).not.toBeNull();
+  expect(zman).toEqual(alos);
 });
 
 test('KiddushLevana: betweenMoldos with alos/tzais returns actual time when zman is midday', () => {
   // Feb 2, 2026 = 15 Shevat; between-moldos time is ~02:07 Atlanta (nighttime)
   const [_, zmanim] = makeCalendar(2026, 2, 2);
-  const alos = zmanim.alotHaShachar72zdt();
+  const alos = zmanim.alotHaShachar72();
   const tzais = zmanim.tzeit72();
 
-  const zdt = zmanim.getSofZmanKidushLevanaBetweenMoldos(alos, tzais);
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).not.toBe(alos!.toString());
-  expect(zdt!.toString()).not.toBe(tzais!.toString());
+  const zman = zmanim.getSofZmanKidushLevanaBetweenMoldos(alos, tzais);
+  expect(zman).not.toBeNull();
+  expect(zman).not.toEqual(alos);
+  expect(zman).not.toEqual(tzais);
 });
 
 // ---------------------------------------------------------------------------
@@ -252,9 +251,9 @@ test('KiddushLevana: 15days returns value on day 15 of month', () => {
   const [hd, zmanim] = makeCalendar(2026, 2, 2);
   expect(hd.getDate()).toBe(15);
 
-  const zdt = zmanim.getSofZmanKidushLevana15Days();
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).toBe('2026-02-02T07:45:40.17-05:00[America/New_York]');
+  const zman = zmanim.getSofZmanKidushLevana15Days();
+  expect(zman).not.toBeNull();
+  expect(zman!.toISOString()).toBe('2026-02-02T12:45:40.170Z');
 });
 
 test('KiddushLevana: 15days returns null for day < 11', () => {
@@ -274,12 +273,12 @@ test('KiddushLevana: 15days returns null for day > 17', () => {
 test('KiddushLevana: 15days with alos/tzais returns alos when zman is during the day', () => {
   // Feb 2, 2026 = 15 Shevat; 15-day time is ~14:45 Jerusalem (daytime)
   const [_, zmanim] = makeCalendar(2026, 2, 2);
-  const alos = zmanim.alotHaShachar72zdt();
+  const alos = zmanim.alotHaShachar72();
   const tzais = zmanim.tzeit72();
 
-  const zdt = zmanim.getSofZmanKidushLevana15Days(alos, tzais);
-  expect(zdt).not.toBeNull();
-  expect(zdt!.toString()).toBe(alos!.toString());
+  const zman = zmanim.getSofZmanKidushLevana15Days(alos, tzais);
+  expect(zman).not.toBeNull();
+  expect(zman).toEqual(alos);
 });
 
 // ---------------------------------------------------------------------------
@@ -321,7 +320,7 @@ test('KiddushLevana: day 30 exercises forward logic for molad and 3days', () => 
   // getZmanMolad: forwards to Adar molad, which falls on this day
   const molad = zmanim.getZmanMolad();
   expect(molad).not.toBeNull();
-  expect(molad!.toString()).toBe('2026-02-16T20:29:43.504-05:00[America/New_York]');
+  expect(molad!.toISOString()).toBe('2026-02-17T01:29:43.504Z');
 
   // 3days: day 30 passes filter, first attempt null, forwards to next month (3 days after Adar molad = Feb 20), not today → null
   expect(zmanim.getTchilasZmanKidushLevana3Days()).toBeNull();
@@ -345,4 +344,24 @@ test('KiddushLevana: day 1 returns null when zman times fall on other days', () 
   expect(zmanim.getTchilasZmanKidushLevana7Days()).toBeNull();
   expect(zmanim.getSofZmanKidushLevanaBetweenMoldos()).toBeNull();
   expect(zmanim.getSofZmanKidushLevana15Days()).toBeNull();
+});
+
+test('KiddushLevana: an Invalid Date for alos or tzais is ignored, like null', () => {
+  // Feb 2, 2026: 15 days after the molad falls in the daytime
+  const [, zmanim] = makeCalendar(2026, 2, 2);
+  const unadjusted = zmanim.getSofZmanKidushLevana15Days();
+  const invalid = new Date(Number.NaN);
+  const alos = zmanim.alotHaShachar();
+  const tzais = zmanim.tzeit();
+  expect(zmanim.getSofZmanKidushLevana15Days(alos, tzais)).toEqual(alos);
+  expect(zmanim.getSofZmanKidushLevana15Days(invalid, tzais)).toEqual(unadjusted);
+  expect(zmanim.getSofZmanKidushLevana15Days(alos, invalid)).toEqual(unadjusted);
+});
+
+test('KiddushLevana: result is not the same object as the alos passed in', () => {
+  const [, zmanim] = makeCalendar(2026, 2, 2);
+  const alos = zmanim.alotHaShachar();
+  const zman = zmanim.getSofZmanKidushLevana15Days(alos, zmanim.tzeit())!;
+  expect(zman).toEqual(alos);
+  expect(zman).not.toBe(alos);
 });

@@ -72,7 +72,7 @@ test('makeCandleEvent-nosunset', () => {
   const result2 = events2.map(eventDateDesc);
   const expected2 = [
     {date: '2020-05-15', desc: 'Candle lighting: 21:38'},
-    {date: '2020-05-16', desc: 'Havdalah (72 min): 23:11'},
+    {date: '2020-05-16', desc: 'Havdalah (72 min): 23:10'},
     {date: '2020-05-22', desc: 'Candle lighting: 21:54'},
     {date: '2020-05-23', desc: 'Havdalah (72 min): 23:26'},
     {date: '2020-05-29', desc: 'Candle lighting: 22:08'},
@@ -259,7 +259,7 @@ test('candleLightingMins', () => {
     {dt: '2020-05-01T18:52:00+03:00', desc: 'Candle lighting'},
     {dt: '2020-05-08T18:57:00+03:00', desc: 'Candle lighting'},
     {dt: '2020-05-15T19:02:00+03:00', desc: 'Candle lighting'},
-    {dt: '2020-05-22T19:07:00+03:00', desc: 'Candle lighting'},
+    {dt: '2020-05-22T19:06:00+03:00', desc: 'Candle lighting'},
     {dt: '2020-05-28T19:10:00+03:00', desc: 'Candle lighting'},
     {dt: '2020-05-29T19:11:00+03:00', desc: 'Candle lighting'},
   ];
@@ -270,7 +270,7 @@ test('candleLightingMins', () => {
     {dt: '2020-05-01T19:02:00+03:00', desc: 'Candle lighting'},
     {dt: '2020-05-08T19:07:00+03:00', desc: 'Candle lighting'},
     {dt: '2020-05-15T19:12:00+03:00', desc: 'Candle lighting'},
-    {dt: '2020-05-22T19:17:00+03:00', desc: 'Candle lighting'},
+    {dt: '2020-05-22T19:16:00+03:00', desc: 'Candle lighting'},
     {dt: '2020-05-28T19:20:00+03:00', desc: 'Candle lighting'},
     {dt: '2020-05-29T19:21:00+03:00', desc: 'Candle lighting'},
   ];
@@ -1060,7 +1060,7 @@ describe("Tish'a B'Av start and end", () => {
       {dt: '2022-08-06T19:58:00-04:00', desc: 'Fast begins'},
       {dt: '2022-08-06T20:44:00-04:00', desc: 'Havdalah'},
       {dt: '2022-08-07', desc: "Tish'a B'Av (observed)"},
-      {dt: '2022-08-07T20:47:00-04:00', desc: 'Fast ends'},
+      {dt: '2022-08-07T20:46:00-04:00', desc: 'Fast ends'},
     ]);
   });
 });

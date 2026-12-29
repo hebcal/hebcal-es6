@@ -31,7 +31,7 @@ test('millisToDate in repeated hour', () => {
 test('sunsetOffset in repeated hour', () => {
   const loc = new Location(30, -100, false, 'America/Chicago');
   const zman = new Zmanim(loc, new Date(2027, 9, 30), false);
-  expect(zman.sunset().toISOString()).toBe('2027-10-30T23:54:35.000Z');
+  expect(zman.sunset().toISOString()).toBe('2027-10-30T23:54:36.000Z');
   expect(zman.sunsetOffset(-18, true).toISOString()).toBe(
     '2027-10-30T23:36:00.000Z'
   );

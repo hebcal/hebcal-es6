@@ -175,6 +175,31 @@ export class Location extends GeoLocation {
     this.geoid = geoid;
   }
 
+  /** Returns the latitude in degrees; negative values are south of the equator. */
+  getLatitude(): number {
+    return this.latitude;
+  }
+
+  /** Returns the longitude in degrees; negative values are west of Greenwich. */
+  getLongitude(): number {
+    return this.longitude;
+  }
+
+  /** Returns the elevation in meters above sea level. */
+  getElevation(): number {
+    return this.elevation;
+  }
+
+  /** Alias for {@link getName}. */
+  getLocationName(): string | null {
+    return this.name;
+  }
+
+  /** Alias for {@link getTzid}. */
+  getTimeZone(): string {
+    return this.timeZone;
+  }
+
   /**
    * Returns `true` if this location is in Israel (uses the Israeli holiday
    * and Torah-reading schedule), `false` for the Diaspora.
@@ -196,7 +221,7 @@ export class Location extends GeoLocation {
    * Location.lookup('San Francisco')?.getName(); // 'San Francisco'
    */
   getName(): string | null {
-    return this.getLocationName();
+    return this.name;
   }
 
   /**
@@ -214,7 +239,7 @@ export class Location extends GeoLocation {
    * dc.getShortName(); // 'Washington, D.C.'
    */
   getShortName(): string | null {
-    const name = this.getLocationName();
+    const name = this.name;
     if (!name) return name;
     const comma = name.indexOf(', ');
     if (comma === -1) return name;
@@ -239,10 +264,9 @@ export class Location extends GeoLocation {
 
   /**
    * Returns the Olson timezone identifier (e.g. `"America/Chicago"`).
-   * Alias for `getTimeZone()` from the parent `GeoLocation` class.
    */
   getTzid(): string {
-    return this.getTimeZone();
+    return this.timeZone;
   }
 
   /**
@@ -255,7 +279,7 @@ export class Location extends GeoLocation {
    * fmt.format(new Date()); // e.g. '18:42'
    */
   getTimeFormatter(): Intl.DateTimeFormat {
-    return getFormatter(this.getTimeZone());
+    return getFormatter(this.timeZone);
   }
 
   /**

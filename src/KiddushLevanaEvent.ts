@@ -1,4 +1,3 @@
-import 'temporal-polyfill/global';
 import {HDate} from '@hebcal/hdate';
 import {CalOptions} from './CalOptions.js';
 import {flags} from './event.js';
@@ -85,20 +84,21 @@ export class KiddushLevanaEvent extends TimedEvent {
   }
 }
 
-function toDate(zdt: Temporal.ZonedDateTime): Date {
-  return new Date(zdt.epochMilliseconds);
+const MINUTE_MILLIS = 60 * 1000;
+
+/** The hour (0-23) that the location's clocks show at a moment */
+function localHour(dt: Date, location: Location): number {
+  return new Date(dt.getTime() + location.getTimeZoneOffset(dt)).getUTCHours();
 }
 
-function toZdt(dt: Date, tzid: string): Temporal.ZonedDateTime | null {
-  const millis = dt.getTime();
-  if (Number.isNaN(millis)) {
-    return null;
-  }
-  return Temporal.Instant.fromEpochMilliseconds(millis).toZonedDateTimeISO(tzid);
-}
-
-function floorMinute(zdt: Temporal.ZonedDateTime): Temporal.ZonedDateTime {
-  return zdt.round({smallestUnit: 'minute', roundingMode: 'floor'});
+/**
+ * Rounds down to the minute on the location's clocks. That differs from a
+ * minute of UTC where the offset has seconds, as it did before standard time.
+ */
+function floorMinute(dt: Date, location: Location): Date {
+  const offset = location.getTimeZoneOffset(dt);
+  const wallMinutes = Math.floor((dt.getTime() + offset) / MINUTE_MILLIS);
+  return new Date(wallMinutes * MINUTE_MILLIS - offset);
 }
 
 function isShabbatOrChag(hd: HDate, il: boolean): boolean {
@@ -123,7 +123,6 @@ export function makeKiddushLevanaEvent(
   const location = options.location as Location;
   const useElevation = Boolean(options.useElevation);
   const il = Boolean(options.il);
-  const tzid = location.getTzid();
   // Find the civil date on which the Maharil's time falls.
   // Zmanim only computes this zman between the 11th and 16th of the month.
   for (let dd = 11; dd <= 16; dd++) {
@@ -135,21 +134,22 @@ export function makeKiddushLevanaEvent(
     }
     // Move a daytime time back to alot hashachar that morning
     // Same tzeit (8.5°) as isAssurBemlacha()
-    const alos = toZdt(zmanim.alotHaShachar(), tzid);
-    const tzeit = toZdt(zmanim.tzeit(), tzid);
-    const zdt = zmanim.getSofZmanKidushLevanaBetweenMoldos(alos, tzeit);
-    if (zdt === null) {
+    const latest = zmanim.getSofZmanKidushLevanaBetweenMoldos(
+      zmanim.alotHaShachar(),
+      zmanim.tzeit()
+    );
+    if (latest === null) {
       return undefined;
     }
     const molad = new Molad(hyear, hmonth);
-    const movedToAlot = zdt.epochMilliseconds !== unadjusted.epochMilliseconds;
+    const movedToAlot = latest.getTime() !== unadjusted.getTime();
     // After daytime adjustment the time is at night: before alot hashachar
     // it belongs to today's Hebrew date, after tzeit to tomorrow's.
-    const nightOf = zdt.hour < 12 ? hd : hd.next();
+    const nightOf = localHour(latest, location) < 12 ? hd : hd.next();
     if (!isShabbatOrChag(nightOf, il)) {
       return new KiddushLevanaEvent(
         hd,
-        toDate(floorMinute(zdt)),
+        floorMinute(latest, location),
         location,
         molad,
         options,

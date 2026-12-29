@@ -99,18 +99,18 @@ test('zmanim-tlv', () => {
     gregEve: '03/05/2021, 17:41:37',
     chatzotNight: '03/05/2021, 23:51:56',
     alotHaShachar: '03/06/2021, 04:50:09',
-    alotHaShachar72: '03/06/2021, 04:50:16',
+    alotHaShachar72: '03/06/2021, 04:50:15',
     misheyakir: '03/06/2021, 05:11:52',
     misheyakirMachmir: '03/06/2021, 05:18:00',
     dawn: '03/06/2021, 05:37:49',
-    sunrise: '03/06/2021, 06:02:16',
-    neitzHaChama: '03/06/2021, 06:02:16',
+    sunrise: '03/06/2021, 06:02:15',
+    neitzHaChama: '03/06/2021, 06:02:15',
     sofZmanShma: '03/06/2021, 08:57:17',
     sofZmanTfilla: '03/06/2021, 09:55:38',
     chatzot: '03/06/2021, 11:52:19',
     minchaGedola: '03/06/2021, 12:21:29',
-    minchaGedolaMGA: '03/06/2021, 12:27:29',
-    minchaKetana: '03/06/2021, 15:16:30',
+    minchaGedolaMGA: '03/06/2021, 12:27:28',
+    minchaKetana: '03/06/2021, 15:16:31',
     minchaKetanaMGA: '03/06/2021, 15:58:30',
     plagHaMincha: '03/06/2021, 16:29:26',
     sunset: '03/06/2021, 17:42:22',
@@ -174,41 +174,41 @@ test('zmanim-denver', () => {
    * | Tzais 16.1° | 10:09:05 PM
    */
   const expected = {
-    gregEve: '06/04/2020, 20:32:19',
+    gregEve: '06/04/2020, 20:32:17',
     chatzotNight: '06/05/2020, 00:58:24',
     // "AlosHashachar": "2020-06-05T03:48:37-06:00",
     alotHaShachar: '06/05/2020, 03:48:37',
-    alotHaShachar72: '06/05/2020, 04:12:30',
+    alotHaShachar72: '06/05/2020, 04:12:32',
     misheyakir: '06/05/2020, 04:23:08',
     misheyakirMachmir: '06/05/2020, 04:32:14',
     // "BeginCivilTwilight": "2020-06-05T05:00:12-06:00",
     dawn: '06/05/2020, 05:00:12',
     // "Sunrise": "2020-06-05T05:24:30-06:00",
-    sunrise: '06/05/2020, 05:24:30',
+    sunrise: '06/05/2020, 05:24:32',
     // "SeaLevelSunrise": "2020-06-05T05:32:26-06:00",
-    seaLevelSunrise: '06/05/2020, 05:32:26',
-    neitzHaChama: '06/05/2020, 05:24:30',
+    seaLevelSunrise: '06/05/2020, 05:32:27',
+    neitzHaChama: '06/05/2020, 05:24:32',
     sofZmanShmaMGA19Point8: '06/05/2020, 08:07:51',
     sofZmanShmaMGA16Point1: '06/05/2020, 08:23:44',
-    sofZmanShma: '06/05/2020, 09:11:37',
-    sofZmanShmaMGA: '06/05/2020, 08:39:34', // 08:35:37 AM
-    sofZmanTfilla: '06/05/2020, 10:27:19', // 10:03:19 AM
+    sofZmanShma: '06/05/2020, 09:11:38',
+    sofZmanShmaMGA: '06/05/2020, 08:39:35', // 08:35:37 AM
+    sofZmanTfilla: '06/05/2020, 10:27:20', // 10:03:19 AM
     sofZmanTfillaMGA19Point8: '06/05/2020, 09:44:53',
     sofZmanTfillaMGA16Point1: '06/05/2020, 09:55:26',
     // "SofZmanTfilaMGA": "2020-06-05T10:05:57-06:00",
-    sofZmanTfillaMGA: '06/05/2020, 10:05:57',
+    sofZmanTfillaMGA: '06/05/2020, 10:05:58',
     // "Chatzos": "2020-06-05T12:58:43-06:00",
     chatzot: '06/05/2020, 12:58:43',
     minchaGedola: '06/05/2020, 13:36:35',
     minchaGedolaMGA: '06/05/2020, 13:42:34',
     // @TODO "MinchaKetana": "2020-06-05T17:19:04-06:00",
-    minchaKetana: '06/05/2020, 17:23:42',
-    minchaKetanaMGA: '06/05/2020, 18:05:41',
-    plagHaMincha: '06/05/2020, 18:58:19',
-    seaLevelSunset: '06/05/2020, 20:25:01',
+    minchaKetana: '06/05/2020, 17:23:40',
+    minchaKetanaMGA: '06/05/2020, 18:05:40',
+    plagHaMincha: '06/05/2020, 18:58:18',
+    seaLevelSunset: '06/05/2020, 20:25:00',
     // "Sunset": "2020-06-05T20:32:57-06:00",
-    sunset: '06/05/2020, 20:32:57',
-    shkiah: '06/05/2020, 20:32:57',
+    sunset: '06/05/2020, 20:32:55',
+    shkiah: '06/05/2020, 20:32:55',
     // "EndCivilTwilight": "2020-06-05T20:57:18-06:00"
     dusk: '06/05/2020, 20:57:18',
     // "Tzais": "2020-06-05T21:13:45-06:00"
@@ -230,7 +230,7 @@ test('zmanim-denver', () => {
   expect(actual).toEqual(expected);
 
   // "Tzais72": "2020-06-05T21:37:01-06:00"
-  expect(f.format(zman.sunsetOffset(72, false, true))).toBe('06/05/2020, 21:37:01');
+  expect(f.format(zman.sunsetOffset(72, false, true))).toBe('06/05/2020, 21:37:00');
 });
 
 test('roundTime', () => {
@@ -419,8 +419,8 @@ test('bce', () => {
   const gloc = new GeoLocation(null, 41.85003, -87.65005, 0, 'UTC');
   const dt = new Date(-1234, 5, 5, 12, 0, 0);
   const zman = new Zmanim(gloc, dt, false);
-  expect(zman.sunrise()).toEqual(new Date('-001234-06-05 10:08:09 UTC'));
-  expect(zman.sunset()).toEqual(new Date('-001234-06-06 01:14:12 UTC'));
+  expect(zman.sunrise()).toEqual(new Date('-001234-06-05 10:08:11 UTC'));
+  expect(zman.sunset()).toEqual(new Date('-001234-06-06 01:14:10 UTC'));
 });
 
 test('Zmanim.formatISOWithTimeZone-2021', () => {
@@ -455,9 +455,9 @@ test('sunsetOffset', () => {
     hour12: false,
   });
   expect(f.format(zman.sunriseOffset(10, true))).toBe('05:26:00');
-  expect(f.format(zman.sunriseOffset(10, false))).toBe('05:26:18');
+  expect(f.format(zman.sunriseOffset(10, false))).toBe('05:26:19');
   expect(f.format(zman.sunsetOffset(10, true))).toBe('20:32:00');
-  expect(f.format(zman.sunsetOffset(10, false))).toBe('20:32:29');
+  expect(f.format(zman.sunsetOffset(10, false))).toBe('20:32:27');
 });
 
 test('sunsetOffset-seaLevel', () => {
@@ -471,14 +471,14 @@ test('sunsetOffset-seaLevel', () => {
     hour12: false,
   });
   expect(f.format(zman.sunriseOffset(10, true))).toBe('05:35:00');
-  expect(f.format(zman.sunriseOffset(10, false))).toBe('05:34:30');
+  expect(f.format(zman.sunriseOffset(10, false))).toBe('05:34:32');
   expect(f.format(zman.sunsetOffset(10, true))).toBe('20:43:00');
 
   zman.useElevation = false;
   expect(f.format(zman.sunriseOffset(10, true))).toBe('05:42:00');
-  expect(f.format(zman.sunriseOffset(10, false))).toBe('05:42:26');
+  expect(f.format(zman.sunriseOffset(10, false))).toBe('05:42:27');
   expect(f.format(zman.sunsetOffset(10, true))).toBe('20:35:00');
-  expect(f.format(zman.sunsetOffset(10, false))).toBe('20:35:01');
+  expect(f.format(zman.sunsetOffset(10, false))).toBe('20:35:00');
 });
 
 test('timeAtAngle', () => {
@@ -541,12 +541,12 @@ test('zmanim-UTC', () => {
   */
   const expected = {
     alotHaShachar: '04:48:37',
-    alotHaShachar72: '04:42:18',
+    alotHaShachar72: '04:42:19',
     dawn: '05:32:33',
-    sunrise: '05:54:18',
-    seaLevelSunrise: '05:54:56',
+    sunrise: '05:54:19',
+    seaLevelSunrise: '05:54:57',
     sofZmanShma: '08:56:27',
-    sofZmanShmaMGA: '08:20:45',
+    sofZmanShmaMGA: '08:20:46',
     sofZmanShmaMGA19Point8: '08:15:32',
     sofZmanShmaMGA16Point1: '08:23:36',
     sofZmanTfilla: '09:57:10',
@@ -556,11 +556,11 @@ test('zmanim-UTC', () => {
     chatzot: '11:58:36',
     minchaGedola: '12:28:57',
     minchaGedolaMGA: '12:34:56',
-    minchaKetana: '15:31:06',
+    minchaKetana: '15:31:05',
     minchaKetanaMGA: '16:13:05',
-    plagHaMincha: '16:47:00',
-    seaLevelSunset: '18:02:15',
-    sunset: '18:02:53',
+    plagHaMincha: '16:46:59',
+    seaLevelSunset: '18:02:14',
+    sunset: '18:02:52',
     beinHaShmashos: '18:15:52',
     dusk: '18:24:39',
     tzeit: '18:35:31',
@@ -573,8 +573,8 @@ test('zmanim-UTC', () => {
   }
   expect(actual).toEqual(expected);
 
-  expect(f.format(zman.sunsetOffset(72, false, false))).toBe('19:14:53');
-  expect(f.format(zman.sunsetOffset(72, false, true))).toBe('19:14:15');
+  expect(f.format(zman.sunsetOffset(72, false, false))).toBe('19:14:52');
+  expect(f.format(zman.sunsetOffset(72, false, true))).toBe('19:14:14');
 });
 
 test('zmanim-Beitar Ilit', () => {
@@ -598,7 +598,7 @@ test('zmanim-Beitar Ilit', () => {
   const expected = {
     sofZmanShmaMGA19Point8: '04/23/2024, 08:31:46',
     sofZmanShmaMGA16Point1: '04/23/2024, 08:41:36',
-    sofZmanShmaMGA: '04/23/2024, 08:43:57',
+    sofZmanShmaMGA: '04/23/2024, 08:43:58',
     sofZmanShma: '04/23/2024, 09:19:58',
   };
 
@@ -823,7 +823,7 @@ test('visibleSunrise Tiberias', () => {
   const cases = {
     '2026-11-24': '2026-11-24T06:27:32+02:00',
     '2027-06-09': '2027-06-09T05:37:29+03:00',
-    '2027-03-26': '2027-03-26T06:43:29+03:00',
+    '2027-03-26': '2027-03-26T06:43:30+03:00',
   };
   for (const [ds, expected] of Object.entries(cases)) {
     const zman = new Zmanim(gloc, new Date(ds + 'T12:00:00'), false);
@@ -837,7 +837,7 @@ test('visibleSunrise Rechovot', () => {
   const gloc = new GeoLocation(null, 31.8928, 34.8113, 0, tzid);
   const zman = new Zmanim(gloc, new Date('2019-11-24T12:00:00'), false);
   const dt = zman.visibleSunrise(RECHOVOT_EAST);
-  expect(Zmanim.formatISOWithTimeZone(tzid, dt)).toBe('2019-11-24T06:24:15+02:00');
+  expect(Zmanim.formatISOWithTimeZone(tzid, dt)).toBe('2019-11-24T06:24:14+02:00');
 });
 
 test('visibleSunrise/visibleSunset Chicago constant & function profiles', () => {
@@ -880,12 +880,13 @@ test('visibleSunrise ignores useElevation', () => {
   const tzid = 'America/Denver';
   const zman = makeZmanWithElevation();
   const visible = zman.visibleSunrise(0);
-  // Equal (±1 s) to sea-level sunrise and NOT to the elevation-adjusted sunrise,
-  // proving the new methods ignore useElevation.
+  // Within a few seconds of sea-level sunrise and NOT to the elevation-adjusted sunrise,
+  // proving the new methods ignore useElevation. They differ slightly because
+  // sunrise uses the sun's apparent radius on the date, not a constant 16′.
   expect(Zmanim.formatISOWithTimeZone(tzid, visible)).toBe(
     '2020-06-05T05:32:25-06:00'
   );
   const seaLevel = zman.seaLevelSunrise().getTime();
-  expect(Math.abs(visible.getTime() - seaLevel)).toBeLessThanOrEqual(1000);
+  expect(Math.abs(visible.getTime() - seaLevel)).toBeLessThanOrEqual(4000);
   expect(visible.getTime()).not.toBe(zman.sunrise().getTime());
 });
