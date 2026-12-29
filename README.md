@@ -420,6 +420,20 @@ It returned a `Map` keyed by `HDate.toString()`. To look up one date, use
 `il`. For a whole year, use `getHolidaysForYearArray(year, il)`, which returns one
 schedule in date order.
 
+**`greg`, `gematriya()` and `gematriyaStrToNum()` are no longer exported.** Import them
+from `@hebcal/hdate` instead. `HDate`, `months` and `Locale` are still exported from
+`@hebcal/core`.
+
+```javascript
+import {calendar} from '@hebcal/core';
+import {gematriya} from '@hebcal/hdate';
+```
+
+If you load `dist/bundle.js` or `dist/bundle.min.js` with a `<script>` tag,
+`hebcal.greg`, `hebcal.gematriya` and `hebcal.gematriyaStrToNum` are gone too.
+`@hebcal/hdate` has no bundle of its own, only ES modules, so import it from a
+`<script type="module">` or with a bundler if you need them.
+
 ### `HebrewCalendar` is deprecated
 
 It still works in version 7. Replace each static method with the function of the same

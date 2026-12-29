@@ -13,11 +13,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Fix lint:** `npm run fix` (runs `oxlint --fix`, then `prettier --write .`)
 - **Coverage:** `npm run coverage`
 - **API docs:** `npm run docs` (runs `typedoc` into `docs/`)
-  - **Expected baseline: 4 warnings, none from our source.** All 4 are `{@link}`s
-    inside `@hebcal/hdate`'s `greg` comments. They are known and accepted.
-  - **Anything above 4, or any warning naming a file in `src/`, is a regression.**
-    Since the count never goes to zero, CI does not enforce it; check it by eye
-    when you touch doc comments.
+  - **Expected baseline: 0 warnings. Any warning is a regression.** CI does not
+    enforce it; check it when you touch doc comments, the README or the exports in
+    `src/index.ts` (re-exporting an `@hebcal/hdate` symbol also brings in its
+    comments, whose `{@link}`s may not resolve here).
 
 ## Architecture
 

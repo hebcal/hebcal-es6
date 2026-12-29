@@ -1,7 +1,5 @@
 export {version} from './pkgVersion.js';
-export {gematriya, gematriyaStrToNum} from '@hebcal/hdate';
 export {
-  greg,
   months,
   HDate,
   Locale,
