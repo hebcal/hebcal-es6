@@ -13,11 +13,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Fix lint:** `npm run fix` (runs `oxlint --fix`, then `prettier --write .`)
 - **Coverage:** `npm run coverage`
 - **API docs:** `npm run docs` (runs `typedoc` into `docs/`)
-  - **Expected baseline: 4 warnings, none from our source.** All 4 are `{@link}`s
-    inside `@hebcal/hdate`'s `greg` comments. They are known and accepted.
-  - **Anything above 4, or any warning naming a file in `src/`, is a regression.**
-    Since the count never goes to zero, CI does not enforce it; check it by eye
-    when you touch doc comments.
+  - **Expected baseline: 0 warnings. Any warning is a regression.** CI does not
+    enforce it; check it when you touch doc comments, the README or the exports in
+    `src/index.ts` (re-exporting an `@hebcal/hdate` symbol also brings in its
+    comments, whose `{@link}`s may not resolve here).
 
 ## Architecture
 
@@ -25,11 +24,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Key layers
 
-1. **`HebrewCalendar`** (`src/hebcal.ts`) — primary public facade. Delegates to `calendar()` for event generation, `getHolidaysForYear_()` for holiday lookups (a cached string-keyed copy of the internal LRU-cached `getHolidaysForYearByRd()` map, keyed by R.D. day number, which `calendar()` and `getHolidaysOnDate()` use directly), and `Sedra` for Torah readings.
+1. **`calendar()`** (`src/calendar.ts`) — primary entry point, for event generation. The public API is standalone functions exported from `src/index.ts`. **`HebrewCalendar`** (`src/hebcal.ts`) is a deprecated class of static wrappers over them; don't add methods to it. Holiday lookups in `calendar()` and `getHolidaysOnDate()` use the internal LRU-cached `getHolidaysForYearByRd()` map, keyed by R.D. day number; Torah readings use `Sedra`.
 
 2. **Event system** — `Event` base class (`src/event.ts`) with subclasses: `HolidayEvent`, `TimedEvent`, `CandleLightingEvent`, `HavdalahEvent`, `ParshaEvent`, `OmerEvent`, `MoladEvent`, `MevarchimChodeshEvent`, `HebrewDateEvent`, `YomKippurKatanEvent`. Events are classified via the `flags` bitmask enum.
 
-3. **`CalOptions`** (`src/CalOptions.ts`) — configuration interface (~30 fields) controlling which events `HebrewCalendar.calendar()` generates. The `mask` field filters by `flags`.
+3. **`CalOptions`** (`src/CalOptions.ts`) — configuration interface (~30 fields) controlling which events `calendar()` generates. The `mask` field filters by `flags`.
 
 4. **`Zmanim`** (`src/zmanim.ts`) — wraps `NOAACalculator` from `@hebcal/noaa` for halachic times (sunrise, sunset, candle-lighting).
 

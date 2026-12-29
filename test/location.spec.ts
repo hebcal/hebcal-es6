@@ -141,33 +141,6 @@ test('classic-cities', () => {
   }
 });
 
-test('getUsaTzid', () => {
-  expect(Location.getUsaTzid('CA', 8, 'Y')).toBe('America/Los_Angeles');
-  expect(Location.getUsaTzid('IL', 6, 'Y')).toBe('America/Chicago');
-  expect(Location.getUsaTzid('AZ', 7, 'Y')).toBe('America/Denver');
-  expect(Location.getUsaTzid('AZ', 7, 'N')).toBe('America/Phoenix');
-  expect(Location.getUsaTzid('AK', 10, 'N')).toBe('America/Adak');
-  expect(Location.getUsaTzid('HI', 10, 'N')).toBe('Pacific/Honolulu');
-});
-
-test('legacyTzToTzid', () => {
-  expect(Location.legacyTzToTzid(-8, 'usa')).toBe('America/Los_Angeles');
-  expect(Location.legacyTzToTzid(-6, 'usa')).toBe('America/Chicago');
-  expect(Location.legacyTzToTzid(-5, 'usa')).toBe('America/New_York');
-  expect(Location.legacyTzToTzid(0, 'eu')).toBe('Europe/London');
-  expect(Location.legacyTzToTzid(1, 'eu')).toBe('Europe/Paris');
-  expect(Location.legacyTzToTzid(2, 'eu')).toBe('Europe/Athens');
-  expect(Location.legacyTzToTzid(2, 'israel')).toBe('Asia/Jerusalem');
-  expect(Location.legacyTzToTzid(0, 'none')).toBe('UTC');
-  expect(Location.legacyTzToTzid(-1, 'eu')).toBe('Atlantic/Azores');
-  expect(Location.legacyTzToTzid(-3, 'none')).toBe('Etc/GMT-3');
-  expect(Location.legacyTzToTzid(3, 'none')).toBe('Etc/GMT+3');
-  expect(Location.legacyTzToTzid(9, 'usa')).toBeUndefined();
-  expect(Location.legacyTzToTzid(9, 'eu')).toBeUndefined();
-  expect(Location.legacyTzToTzid(9, 'israel')).toBeUndefined();
-  expect(Location.legacyTzToTzid(9, 'bogus')).toBeUndefined();
-});
-
 test('shortName', () => {
   const loc = new Location(37.0, 123.0, false, 'UTC', 'Foo Bar, Baaz, Quux', 'XX');
   expect(loc.getName()).toBe('Foo Bar, Baaz, Quux');
@@ -241,11 +214,11 @@ test('getters match the GeoLocation properties', () => {
   expect([loc.getLatitude(), loc.latitude]).toEqual([31.78, 31.78]);
   expect([loc.getLongitude(), loc.longitude]).toEqual([35.22, 35.22]);
   expect([loc.getElevation(), loc.elevation]).toEqual([786, 786]);
-  expect([loc.getLocationName(), loc.name]).toEqual(['Jerusalem', 'Jerusalem']);
-  expect([loc.getTimeZone(), loc.timeZone]).toEqual([
+  expect([loc.getName(), loc.name]).toEqual(['Jerusalem', 'Jerusalem']);
+  expect([loc.getTzid(), loc.timeZone]).toEqual([
     'Asia/Jerusalem',
     'Asia/Jerusalem',
   ]);
   const unnamed = new Location(0, 0, false, 'UTC');
-  expect(unnamed.getLocationName()).toBeNull();
+  expect(unnamed.getName()).toBeNull();
 });

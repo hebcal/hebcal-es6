@@ -300,7 +300,6 @@ export class TimedChanukahEvent extends ChanukahEvent {
     const timeFormat = location.getTimeFormatter();
     this.eventTimeStr = Zmanim.formatTime(this.eventTime, timeFormat);
     this.location = location;
-    this.emoji = ev.emoji;
   }
 }
 

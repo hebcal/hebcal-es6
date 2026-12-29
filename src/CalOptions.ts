@@ -28,15 +28,18 @@ export type CalOptions = {
    */
   isHebrewYear?: boolean;
   /**
-   * Gregorian or Hebrew month (to filter results to a single month)
+   * Gregorian or Hebrew month (to filter results to a single month).
+   * A Gregorian month must be a number from 1 to 12, or a string of digits such
+   * as `'4'`. A Hebrew month can also be a name such as `'Iyyar'`.
    */
   month?: number | string;
   /**
-   * generate calendar for multiple years (default 1, maximum 2000)
+   * generate calendar for multiple years (default 1, maximum 2000).
+   * A value other than 1 cannot be combined with `month`.
    */
   numYears?: number;
   /**
-   * use specific start date (requires end date)
+   * use specific start date (requires end date, and must not be after it)
    */
   start?: number | HDate | Date;
   /**
@@ -50,7 +53,9 @@ export type CalOptions = {
   /**
    * minutes before sundown to light candles. Defaults to 18 minutes in the
    * Diaspora and 20 minutes in Israel (40 minutes for Jerusalem, 30 minutes
-   * for Haifa and Zikhron Ya'akov).
+   * for Haifa and Zikhron Ya'akov). Any value given here is used as is,
+   * including `18` in Israel. The default depends on where `location` is, not
+   * on `il`.
    */
   candleLightingMins?: number;
   /**
@@ -130,7 +135,10 @@ export type CalOptions = {
    */
   sedrot?: boolean;
   /**
-   * Israeli holiday and sedra schedule
+   * Israeli holiday and sedra schedule. If omitted, defaults to the schedule
+   * of `location` (or the Diaspora if there is no location). Set to `false` to
+   * use the Diaspora schedule for a location in Israel. This also selects the
+   * default end time of minor fasts; see `fastEndDeg`.
    */
   il?: boolean;
   /**
@@ -171,11 +179,6 @@ export type CalOptions = {
    * Requires `options.location`. See {@link KiddushLevanaEvent}.
    */
   kiddushLevanaMaharil?: boolean;
-  /**
-   * use Ashkenazi transliterations for event titles (default Sephardi transliterations)
-   * @deprecated use `event.render('ashkenazi')` instead
-   */
-  ashkenazi?: boolean;
   /**
    * translate event titles according to a locale
    * Default value is `en`, also built-in are `he` and `ashkenazi`.

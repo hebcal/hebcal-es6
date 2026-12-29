@@ -1,4 +1,12 @@
-import {greg2abs, isDate, daysInGregMonth, HDate, months} from '@hebcal/hdate';
+import {
+  abs2greg,
+  greg2abs,
+  isDate,
+  isoDateString,
+  daysInGregMonth,
+  HDate,
+  months,
+} from '@hebcal/hdate';
 import {CalOptions} from './CalOptions.js';
 
 const {TISHREI} = months;
@@ -36,6 +44,14 @@ export function getStartAndEnd(options: CalOptions): number[] {
   if (start0 !== undefined && end0 !== undefined) {
     const start = getAbs(start0);
     const end = getAbs(end0);
+    if (start > end) {
+      const [startStr, endStr] = [start, end].map(abs =>
+        isoDateString(abs2greg(abs))
+      );
+      throw new RangeError(
+        `options.start (${startStr}) is after options.end (${endStr})`
+      );
+    }
     if (end - start > 365 * MAX_NUM_YEARS) {
       throw new RangeError(`Date range exceeds ${MAX_NUM_YEARS} years`);
     }
@@ -51,8 +67,14 @@ export function getStartAndEnd(options: CalOptions): number[] {
   }
   const theMonth = getMonth(options);
   const numYears = Number(options.numYears) || 1;
+  if (numYears < 1) {
+    throw new RangeError(`Invalid options.numYears ${options.numYears}`);
+  }
   if (numYears > MAX_NUM_YEARS) {
     throw new RangeError(`options.numYears exceeds ${MAX_NUM_YEARS}`);
+  }
+  if (numYears !== 1 && !Number.isNaN(theMonth)) {
+    throw new TypeError('options.numYears cannot be combined with options.month');
   }
   if (isHebrewYear) {
     return startEndHebrew(theMonth, theYear, numYears);
@@ -61,16 +83,28 @@ export function getStartAndEnd(options: CalOptions): number[] {
   }
 }
 
+/**
+ * Month number from `options.month`, or `NaN` if it wasn't specified
+ */
 function getMonth(options: CalOptions): number {
-  if (options.month) {
-    if (options.isHebrewYear) {
-      return HDate.monthNum(options.month);
-    }
-    if (typeof options.month === 'number') {
-      return options.month;
-    }
+  const month = options.month;
+  if (month === undefined || month === null) {
+    return Number.NaN;
   }
-  return Number.NaN;
+  const isHebrewYear = Boolean(options.isHebrewYear);
+  const num = isHebrewYear ? HDate.monthNum(month) : gregMonthNum(month);
+  if (!Number.isInteger(num) || num < 1 || num > (isHebrewYear ? 13 : 12)) {
+    const type = isHebrewYear ? 'Hebrew' : 'Gregorian';
+    throw new RangeError(`Invalid ${type} month: ${month}`);
+  }
+  return num;
+}
+
+function gregMonthNum(month: number | string): number {
+  if (typeof month === 'string') {
+    return /^\d+$/.test(month) ? Number(month) : Number.NaN;
+  }
+  return month;
 }
 
 function startEndGregorian(

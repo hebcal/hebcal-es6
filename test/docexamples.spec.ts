@@ -27,6 +27,7 @@ import {DailyLearning} from '../src/DailyLearning.js';
 import {getHolidaysOnDate, getHolidaysForYearArray} from '../src/holidays.js';
 import {isAveilut} from '../src/isAveilut.js';
 import {isFastDay} from '../src/isFastDay.js';
+import {eruvTavshilin} from '../src/eruvTavshilin.js';
 import {isYomTov} from '../src/isYomTov.js';
 import {parshaYear} from '../src/parshaYear.js';
 import {reformatTimeStr} from '../src/reformatTimeStr.js';
@@ -166,9 +167,9 @@ test('hebcal.ts + holidays.ts getHolidaysOnDate() example', () => {
   ]);
 });
 
-test('hebcal.ts eruvTavshilin() example', () => {
-  expect(HebrewCalendar.eruvTavshilin(new Date(2024, 9, 16), false)).toBe(true);
-  expect(HebrewCalendar.eruvTavshilin(new Date(2024, 9, 16), true)).toBe(false);
+test('eruvTavshilin.ts eruvTavshilin() example', () => {
+  expect(eruvTavshilin(new Date(2024, 9, 16), false)).toBe(true);
+  expect(eruvTavshilin(new Date(2024, 9, 16), true)).toBe(false);
 });
 
 test('hebcal.ts + reformatTimeStr.ts reformatTimeStr() example', () => {
@@ -267,17 +268,6 @@ test('location.ts getShortName() example', () => {
 
 test('location.ts getTzid() example', () => {
   expect(Location.lookup('San Francisco')?.getTzid()).toBe('America/Los_Angeles');
-});
-
-test('location.ts legacyTzToTzid() example', () => {
-  expect(Location.legacyTzToTzid(2, 'israel')).toBe('Asia/Jerusalem');
-  expect(Location.legacyTzToTzid(0, 'eu')).toBe('Europe/London');
-  expect(Location.legacyTzToTzid(0, 'none')).toBe('UTC');
-  expect(Location.legacyTzToTzid(-5, 'none')).toBe('Etc/GMT-5');
-});
-
-test('location.ts getUsaTzid() example', () => {
-  expect(Location.getUsaTzid('AZ', 7, 'Y')).toBe('America/Denver');
 });
 
 test('location.ts addLocation() example', () => {

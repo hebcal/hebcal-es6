@@ -22,27 +22,24 @@
 import {birthdayOrAnniversary, yahrzeit, HDate} from '@hebcal/hdate';
 import './locale.js'; // Adds Hebrew and Ashkenazic translations
 import {CalOptions} from './CalOptions.js';
-import {version as pkgVersion} from './pkgVersion.js';
+import {version} from './pkgVersion.js';
 import {Event} from './event.js';
 import {Sedra, getSedra} from './sedra.js';
 import {hallel} from './hallel.js';
-import {isYomTov} from './isYomTov.js';
-import {
-  getHolidaysForYear_,
-  getHolidaysForYearArray,
-  getHolidaysOnDate,
-  HolidayYearMap,
-} from './holidays.js';
+import {eruvTavshilin} from './eruvTavshilin.js';
+import {getHolidaysForYearArray, getHolidaysOnDate} from './holidays.js';
 import {HolidayEvent} from './HolidayEvent.js';
 import {reformatTimeStr} from './reformatTimeStr.js';
 import {TachanunResult, tachanun} from './tachanun.js';
 import {calendar} from './calendar.js';
 
 /**
- * HebrewCalendar is the main interface to the `@hebcal/core` library.
- * This namespace is used to calculate holidays, rosh chodesh, candle lighting & havdalah times,
- * Parashat HaShavua, Daf Yomi, days of the omer, and the molad.
- * Event names can be rendered in several languges using the `locale` option.
+ * Static-method wrappers around this package's standalone functions.
+ *
+ * Importing this class pulls in nearly all of the library, because bundlers
+ * can't drop unused static methods. Import the functions you need instead.
+ * @deprecated Use the standalone functions, such as {@link calendar}. Each
+ * method's documentation names its replacement.
  */
 export class HebrewCalendar {
   private constructor() {}
@@ -73,6 +70,7 @@ export class HebrewCalendar {
    *   const date = hd.greg();
    *   console.log(date.toLocaleDateString(), ev.render('en'), hd.toString());
    * }
+   * @deprecated Use {@link calendar} instead
    */
   static calendar(options: CalOptions = {}): Event[] {
     return calendar(options);
@@ -107,6 +105,8 @@ export class HebrewCalendar {
    * @param hyear Hebrew year
    * @param gdate Gregorian or Hebrew date of event
    * @returns anniversary occurring in `hyear`
+   * @deprecated Use [birthdayOrAnniversary()](https://hebcal.github.io/api/hdate/functions/birthdayOrAnniversary.html)
+   * from `@hebcal/hdate` instead
    */
   static getBirthdayOrAnniversary(
     hyear: number,
@@ -148,31 +148,11 @@ export class HebrewCalendar {
    * @param hyear Hebrew year
    * @param gdate Gregorian or Hebrew date of death
    * @returns anniversary occurring in hyear
+   * @deprecated Use [yahrzeit()](https://hebcal.github.io/api/hdate/functions/yahrzeit.html)
+   * from `@hebcal/hdate` instead
    */
   static getYahrzeit(hyear: number, gdate: Date | HDate): HDate | undefined {
     return yahrzeit(hyear, gdate);
-  }
-
-  /**
-   * Lower-level holidays interface, which returns a `Map` of `Event`s indexed by
-   * `HDate.toString()`. These events are not filtered by Israel vs. Diaspora
-   * holiday scheme; use {@link Event.observedIn} to do that.
-   *
-   * Includes Rosh Chodesh, fasts, Yom Kippur Katan, Special Shabbatot, etc.,
-   * but does not generate candle-lighting times, Torah readings, or Omer days.
-   * The result is cached in an internal LRU.
-   * @example
-   * import {HebrewCalendar} from '@hebcal/core';
-   * const map = HebrewCalendar.getHolidaysForYear(5784);
-   * for (const [hdStr, events] of map.entries()) {
-   *   for (const ev of events) {
-   *     console.log(hdStr, ev.getDesc());
-   *   }
-   * }
-   * @param year Hebrew year
-   */
-  static getHolidaysForYear(year: number): HolidayYearMap {
-    return getHolidaysForYear_(year);
   }
 
   /**
@@ -188,6 +168,7 @@ export class HebrewCalendar {
    * console.log(events[0].getDesc()); // 'Rosh Hashana 5784'
    * @param year Hebrew year
    * @param il use the Israeli schedule for holidays
+   * @deprecated Use {@link getHolidaysForYearArray} instead
    */
   static getHolidaysForYearArray(year: number, il: boolean): HolidayEvent[] {
     return getHolidaysForYearArray(year, il);
@@ -206,6 +187,7 @@ export class HebrewCalendar {
    * console.log(events?.map(ev => ev.getDesc())); // ['Pesach I']
    * @param date Hebrew Date, Gregorian date, or absolute R.D. day number
    * @param [il] use the Israeli schedule for holidays
+   * @deprecated Use {@link getHolidaysOnDate} instead
    */
   static getHolidaysOnDate(
     date: HDate | Date | number,
@@ -216,32 +198,13 @@ export class HebrewCalendar {
 
   /**
    * Returns `true` if Eruv Tavshilin should be prepared on the given date.
-   *
-   * Eruv Tavshilin is prepared when a Yom Tov falls on Friday (so cooking
-   * for Shabbat that begins Friday night may continue from Yom Tov into
-   * Shabbat). This requires the day before to be a weekday (Wednesday or
-   * Thursday), the following Friday to be Yom Tov, and the day after Friday
-   * (Shabbat) to also be a sacred day.
-   * @example
-   * import {HebrewCalendar} from '@hebcal/core';
-   * // Wednesday October 16, 2024 is Erev Sukkot 5785. In the Diaspora,
-   * // Sukkot I falls on Thursday and Sukkot II on Friday, so Eruv
-   * // Tavshilin is prepared on Wednesday:
-   * HebrewCalendar.eruvTavshilin(new Date(2024, 9, 16), false); // true
-   * // In Israel there is only one day of Yom Tov, so Friday is a weekday:
-   * HebrewCalendar.eruvTavshilin(new Date(2024, 9, 16), true); // false
+   * See {@link eruvTavshilin} for details.
    * @param date Gregorian or Hebrew date to test
    * @param il use the Israeli holiday schedule
+   * @deprecated Use {@link eruvTavshilin} instead
    */
   static eruvTavshilin(date: Date | HDate, il: boolean): boolean {
-    const dow = date.getDay();
-    if (dow < 3 || dow > 4) {
-      return false;
-    }
-    const today = new HDate(date);
-    const friday = today.after(5);
-    const tomorrow = today.next();
-    return isYomTov(friday, il) && !isYomTov(today, il) && isYomTov(tomorrow, il);
+    return eruvTavshilin(date, il);
   }
 
   /**
@@ -261,6 +224,7 @@ export class HebrewCalendar {
    * @param timeStr - original time like "20:30"
    * @param suffix - "p" or "pm" or " P.M.". Add leading space if you want it
    * @param options optional; `location`, `locale` and `hour12` are consulted
+   * @deprecated Use {@link reformatTimeStr} instead
    */
   static reformatTimeStr(
     timeStr: string,
@@ -273,9 +237,10 @@ export class HebrewCalendar {
   /**
    * Returns the semantic version string of the `@hebcal/core` package
    * (e.g. `"6.8.2"`). Useful for logging or feature detection.
+   * @deprecated Use {@link version} instead
    */
   static version(): string {
-    return pkgVersion;
+    return version;
   }
 
   /**
@@ -292,6 +257,7 @@ export class HebrewCalendar {
    * console.log(result.parsha); // ['Vayera']
    * @param hyear Hebrew year
    * @param il Use Israel sedra schedule (`false` for Diaspora)
+   * @deprecated Use {@link getSedra} instead
    */
   static getSedra(hyear: number, il: boolean): Sedra {
     return getSedra(hyear, il);
@@ -309,6 +275,7 @@ export class HebrewCalendar {
    * @param hdate Hebrew date to test
    * @param il use the Israeli holiday schedule
    * @returns 0 for no Hallel, 1 for half Hallel, 2 for whole Hallel
+   * @deprecated Use {@link hallel} instead
    */
   static hallel(hdate: HDate, il: boolean): number {
     return hallel(hdate, il);
@@ -344,6 +311,7 @@ export class HebrewCalendar {
    * // => { shacharit: false, mincha: false, allCongs: false }
    * @param hdate Hebrew date to test
    * @param il use the Israeli holiday schedule
+   * @deprecated Use {@link tachanun} instead
    */
   static tachanun(hdate: HDate, il: boolean): TachanunResult {
     return tachanun(hdate, il);

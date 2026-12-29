@@ -50,6 +50,8 @@ import {
  * returned (e.g. on the second day of a Yom Tov, both `"Pesach II"` for
  * Diaspora and any Israel-only events). Pass `true` or `false` to filter
  * to a single schedule.
+ *
+ * The events are cached and shared between callers, so don't modify them.
  * @example
  * import {getHolidaysOnDate, HDate, months} from '@hebcal/core';
  * const events = getHolidaysOnDate(new HDate(15, months.NISAN, 5784), false);
@@ -82,7 +84,7 @@ export function getHolidaysOnDate(
   const events = entry.map.get(abs);
   // if il isn't a boolean return both diaspora + IL for day
   if (il === undefined || events === undefined) {
-    return events;
+    return events?.slice(); // the caller must not modify the cached array
   }
   return events.filter(ev => ev.observedIn(il));
 }
@@ -109,18 +111,10 @@ const {NISAN, IYYAR, TAMUZ, AV, TISHREI, CHESHVAN, KISLEV, TEVET, ADAR_I, ADAR_I
   months;
 
 /**
- * Holidays for an entire Hebrew year, indexed by `HDate.toString()`
- * (e.g. `'15 Nisan 5784'`). Returned by
- * {@link HebrewCalendar.getHolidaysForYear}. Because a single date can carry
- * more than one event, each key maps to an array. Entries are *not* filtered
- * by Israel vs. Diaspora — inspect `flags.IL_ONLY` / `flags.CHUL_ONLY`.
- */
-export type HolidayYearMap = Map<string, HolidayEvent[]>;
-
-/**
  * Holidays for an entire Hebrew year, indexed by R.D. (Rata Die) day number,
- * i.e. `HDate.abs()`. Like {@link HolidayYearMap}, entries are not filtered by
- * Israel vs. Diaspora. Cached and shared, so must not be modified.
+ * i.e. `HDate.abs()`. A date can carry more than one event, so each key maps to
+ * an array. Entries are not filtered by Israel vs. Diaspora. Cached and shared,
+ * so must not be modified.
  * @internal
  */
 export type HolidayYearRdMap = ReadonlyMap<number, readonly HolidayEvent[]>;
@@ -139,7 +133,6 @@ interface YearEntry {
 const yearCache = new QuickLRU<number, YearEntry>({maxSize: 120});
 /** Most recently used year, so day-by-day callers skip the LRU lookup */
 let lastEntry: YearEntry | undefined;
-const stringMapCache = new WeakMap<YearEntry, HolidayYearMap>();
 
 function addToMap(map: MutableRdMap, ...events: HolidayEvent[]): void {
   for (const ev of events) {
@@ -482,28 +475,6 @@ export function getHolidaysForYearByRd(year: number): HolidayYearRdMap {
   return getYearEntry(year).map;
 }
 
-/**
- * Lower-level holidays interface, which returns a `Map` of `Event`s indexed by
- * `HDate.toString()`. These events must filtered especially for `flags.IL_ONLY`
- * or `flags.CHUL_ONLY` depending on Israel vs. Diaspora holiday scheme.
- *
- * A string-keyed copy of {@link getHolidaysForYearByRd}, built once per
- * cached year; the event arrays are shared with it.
- * @internal
- */
-export function getHolidaysForYear_(year: number): HolidayYearMap {
-  const entry = getYearEntry(year);
-  let strMap = stringMapCache.get(entry);
-  if (strMap === undefined) {
-    strMap = new Map();
-    for (const [abs, events] of entry.map) {
-      strMap.set(new HDate(abs).toString(), events);
-    }
-    stringMapCache.set(entry, strMap);
-  }
-  return strMap;
-}
-
 function getYearEntry(year: number): YearEntry {
   const last = lastEntry;
   if (last?.year === year) {
@@ -608,6 +579,8 @@ function getBirkatHaChama(year: number): number | undefined {
  * Includes Rosh Chodesh, fasts, special Shabbatot, modern holidays, etc.,
  * but does not generate candle-lighting times, Torah readings, or Omer days.
  * Use {@link calendar} for those.
+ *
+ * The events are cached and shared between callers, so don't modify them.
  * @example
  * import {getHolidaysForYearArray} from '@hebcal/core';
  * const events = getHolidaysForYearArray(5784, false);

@@ -159,11 +159,8 @@ export function modernHolidaysForYear(year: number): HolidayEvent[] {
     if (year >= h.firstYear) {
       const hd = postpone(new HDate(h.dd, h.mm, year), h.postpone);
       const mask = h.chul ? MODERN_HOLIDAY : MODERN_HOLIDAY | IL_ONLY;
-      const ev = new HolidayEvent(hd, h.desc, mask);
-      if (!h.suppressEmoji) {
-        ev.emoji = ISRAEL_FLAG;
-      }
-      events.push(ev);
+      const attrs = h.suppressEmoji ? undefined : emojiIsraelFlag;
+      events.push(new HolidayEvent(hd, h.desc, mask, attrs));
     }
   }
   return events;

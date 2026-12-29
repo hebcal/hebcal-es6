@@ -49,3 +49,71 @@ test('getStartAndEnd-throw', () => {
     getStartAndEnd({year: 0, isHebrewYear: true});
   }).toThrow('Invalid Hebrew year 0');
 });
+
+test('getStartAndEnd-gregorian-month', () => {
+  const april = [
+    new HDate(new Date(2026, 3, 1)).abs(),
+    new HDate(new Date(2026, 3, 30)).abs(),
+  ];
+  expect(getStartAndEnd({year: 2026, month: 4})).toEqual(april);
+  expect(getStartAndEnd({year: 2026, month: '4'})).toEqual(april);
+  expect(getStartAndEnd({year: 2026, month: '04'})).toEqual(april);
+  expect(getStartAndEnd({year: 2026, month: undefined})).toEqual(
+    getStartAndEnd({year: 2026})
+  );
+});
+
+test.each(['April', '', '4x', '0', '13', 0, 13, -1, 1.5, Number.NaN])(
+  'getStartAndEnd throws for Gregorian month %j',
+  month => {
+    expect(() => getStartAndEnd({year: 2026, month})).toThrow(
+      `Invalid Gregorian month: ${month}`
+    );
+  }
+);
+
+test('getStartAndEnd throws for an out-of-range Hebrew month', () => {
+  for (const month of [0, '0', -1, 14]) {
+    expect(() => getStartAndEnd({year: 5786, isHebrewYear: true, month})).toThrow(
+      `Invalid Hebrew month: ${month}`
+    );
+  }
+});
+
+test('getStartAndEnd throws when start is after end', () => {
+  const message = 'options.start (2026-04-05) is after options.end (2026-04-01)';
+  const start = new Date(2026, 3, 5);
+  const end = new Date(2026, 3, 1);
+  expect(() => getStartAndEnd({start, end})).toThrow(new RangeError(message));
+  expect(() =>
+    getStartAndEnd({start: new HDate(start), end: new HDate(end)})
+  ).toThrow(message);
+  expect(() =>
+    getStartAndEnd({start: new HDate(start).abs(), end: new HDate(end).abs()})
+  ).toThrow(message);
+  // a single day is fine
+  const abs = new HDate(start).abs();
+  expect(getStartAndEnd({start, end: start})).toEqual([abs, abs]);
+});
+
+test('getStartAndEnd throws when numYears is combined with month', () => {
+  const message = 'options.numYears cannot be combined with options.month';
+  expect(() => getStartAndEnd({year: 2026, month: 4, numYears: 3})).toThrow(
+    new TypeError(message)
+  );
+  expect(() =>
+    getStartAndEnd({year: 5786, isHebrewYear: true, month: 'Nisan', numYears: 2})
+  ).toThrow(message);
+  // the default of 1 is harmless
+  expect(getStartAndEnd({year: 2026, month: 4, numYears: 1})).toEqual(
+    getStartAndEnd({year: 2026, month: 4})
+  );
+});
+
+test('getStartAndEnd throws for negative numYears', () => {
+  for (const isHebrewYear of [false, true]) {
+    expect(() => getStartAndEnd({year: 5786, isHebrewYear, numYears: -1})).toThrow(
+      new RangeError('Invalid options.numYears -1')
+    );
+  }
+});

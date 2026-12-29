@@ -64,7 +64,8 @@ import {DEG_7_POINT_083, DEG_8_POINT_5} from './zenith.js';
  * * Rosh Chodesh (unless `options.noRoshChodesh`)
  *
  * Holiday and Torah reading schedules differ between Israel and the Disapora.
- * Set `options.il=true` to use the Israeli schedule.
+ * Set `options.il=true` to use the Israeli schedule, or `options.il=false` to use
+ * the Diaspora schedule. If omitted, `options.location` determines the schedule.
  *
  * Additional non-default event types can be specified:
  * * Parashat HaShavua - weekly Torah Reading on Saturdays (`options.sedrot`)
@@ -194,7 +195,7 @@ export function calendarImpl(options: CalOptions, allowSparse: boolean): Event[]
   options.mask = getMaskFromOptions(options);
   checkCandleOptions(options);
   const location = (options.location = options.location || defaultLocation);
-  const il = (options.il = options.il || location.getIsrael() || false);
+  const il = (options.il = options.il ?? location.getIsrael());
   if (options.locale) {
     const locale = options.locale;
     if (locale && typeof locale !== 'string') {
@@ -205,8 +206,6 @@ export function calendarImpl(options: CalOptions, allowSparse: boolean): Event[]
         `Locale '${locale}' not found; did you forget to import @hebcal/locales?`
       );
     }
-  } else if (options.ashkenazi) {
-    options.locale = 'ashkenazi';
   } else {
     options.locale = 'en';
   }
@@ -496,7 +495,6 @@ const RECOGNIZED_OPTIONS = {
   noHolidays: 1,
   omer: 1,
   molad: 1,
-  ashkenazi: 1,
   locale: 1,
   addHebrewDates: 1,
   addHebrewDatesForEvents: 1,
@@ -563,10 +561,10 @@ function checkCandleOptions(options: CalOptions) {
   }
   // Kiddush Levana needs candle-lighting time for Shabbat and Yom Tov
   const min0 = options.candleLightingMins;
-  let min = typeof min0 === 'number' && !Number.isNaN(min0) ? Math.trunc(min0) : 18;
-  if (location.getIsrael() && Math.abs(min) === 18) {
-    min = overrideIsraelCandleMins(location);
-  }
+  const min =
+    typeof min0 === 'number' && !Number.isNaN(min0)
+      ? Math.trunc(min0)
+      : defaultCandleMins(location);
   options.candleLightingMins = -1 * Math.abs(min);
 
   if (!options.candlelighting) {
@@ -618,7 +616,13 @@ function assertMutuallyExclusive(
   }
 }
 
-function overrideIsraelCandleMins(location: Location) {
+/**
+ * Minutes before sunset to light candles when the caller doesn't specify
+ */
+function defaultCandleMins(location: Location): number {
+  if (!location.getIsrael()) {
+    return 18;
+  }
   const geoid = location.getGeoId();
   if (geoid) {
     const offset = geoIdCandleOffset[geoid];
@@ -643,7 +647,7 @@ function getMaskFromOptions(options: CalOptions): number {
   if (typeof options.mask === 'number') {
     return setOptionsFromMask(options);
   }
-  const il = options.il || options.location?.getIsrael() || false;
+  const il = options.il ?? options.location?.getIsrael() ?? false;
   let mask = 0;
 
   // default options

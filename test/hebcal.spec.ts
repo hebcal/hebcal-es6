@@ -176,7 +176,7 @@ test('multi-year', () => {
 });
 
 test('ashkenazi', () => {
-  const options: CalOptions = {year: 2020, month: 4, ashkenazi: true};
+  const options: CalOptions = {year: 2020, month: 4, locale: 'ashkenazi'};
   const ev = calendar(options)[0];
   expect(ev.render('ashkenazi')).toBe('Shabbos HaGadol');
 });
@@ -1064,19 +1064,6 @@ test('getYahrzeit', () => {
   expect(hd!.toString()).toBe('1 Kislev 5760');
   const hd2 = HebrewCalendar.getYahrzeit(5750, dt);
   expect(hd2).toBeUndefined();
-});
-
-test('getHolidayForYear', () => {
-  const holidays = HebrewCalendar.getHolidaysForYear(5781);
-  expect(holidays).toBeInstanceOf(Map);
-  let found = false;
-  for (const value of holidays.values()) {
-    if (value[0].getDesc() === 'Tu BiShvat') {
-      found = true;
-      break;
-    }
-  }
-  expect(found).toBe(true);
 });
 
 test('getHolidaysForYearArray', () => {

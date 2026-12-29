@@ -1,7 +1,5 @@
 export {version} from './pkgVersion.js';
-export {gematriya, gematriyaStrToNum} from '@hebcal/hdate';
 export {
-  greg,
   months,
   HDate,
   Locale,
@@ -21,6 +19,7 @@ export {Zmanim} from './zmanim.js';
 export {isAssurBemlacha} from './isAssurBemlacha.js';
 export {isAveilut} from './isAveilut.js';
 export {isFastDay} from './isFastDay.js';
+export {eruvTavshilin} from './eruvTavshilin.js';
 export {isYomTov} from './isYomTov.js';
 export {TimedEvent, CandleLightingEvent, HavdalahEvent} from './TimedEvent.js';
 export {FastDayEvent, TimedChanukahEvent} from './candles.js';
@@ -48,7 +47,7 @@ export {
   RoshChodeshEvent,
   RoshHashanaEvent,
 } from './HolidayEvent.js';
-export {type HolidayYearMap, getHolidaysOnDate} from './holidays.js';
+export {getHolidaysForYearArray, getHolidaysOnDate} from './holidays.js';
 export {calendar} from './calendar.js';
 export {reformatTimeStr} from './reformatTimeStr.js';
 export {MevarchimChodeshEvent} from './MevarchimChodeshEvent.js';

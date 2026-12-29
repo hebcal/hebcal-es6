@@ -15,18 +15,15 @@ yahrzeits, birthdays and anniversaries.
 Most work starts with the [`calendar()`](https://hebcal.github.io/api/core/functions/calendar.html)
 function and the [`HDate`](https://hebcal.github.io/api/hdate/classes/HDate.html) class.
 
-Nearly everything is available as a standalone function — `calendar()`,
-`getHolidaysOnDate()`, `getSedra()`, `tachanun()`, `hallel()`, `reformatTimeStr()` — and the
-examples here use that form, since importing only what you need is what lets a
-bundler drop the rest. The same functions are also reachable as static methods on
-[`HebrewCalendar`](https://hebcal.github.io/api/core/classes/HebrewCalendar.html).
+The calculations are standalone functions — `calendar()`, `getHolidaysOnDate()`,
+`getSedra()`, `tachanun()`, `hallel()` and so on — since importing only
+what you need is what lets a bundler drop the rest. The `HebrewCalendar` class, which
+offers the same functions as static methods, is
+[deprecated](#hebrewcalendar-is-deprecated).
 
 Yahrzeits and birthdays are standalone functions too, but they live in
 `@hebcal/hdate` rather than here — import `yahrzeit()` and
 `birthdayOrAnniversary()` from there directly.
-`HebrewCalendar.getYahrzeit()` and `.getBirthdayOrAnniversary()` are thin
-wrappers over them. A few odds and ends remain class-only:
-`eruvTavshilin()` and `getHolidaysForYear()`.
 
 ## Installation
 
@@ -275,8 +272,7 @@ These are two different calculations, not one function with a flag, because the
 customs genuinely differ. Both follow "Calendrical Calculations" by Reingold and
 Dershowitz.
 
-Both live in `@hebcal/hdate`; `HebrewCalendar` exposes them as wrappers for
-convenience.
+Both live in `@hebcal/hdate`.
 
 ```javascript
 import {birthdayOrAnniversary, yahrzeit} from '@hebcal/hdate';
@@ -397,8 +393,8 @@ polyfill yourself.
 
 **`GeoLocation` cannot be changed after it is created.** It has the properties `name`,
 `latitude`, `longitude`, `elevation` and `timeZone` in place of getters and setters.
-`Location` still has `getLatitude()`, `getLongitude()`, `getElevation()`,
-`getLocationName()` and `getTimeZone()`, but its setters are gone too. The JSON from
+`Location` still has `getLatitude()`, `getLongitude()` and `getElevation()`, but its
+setters are gone too. The JSON from
 `Location.toString()` has the new property names, so `locationName` is now `name` and
 `timeZoneId` is now `timeZone`.
 
@@ -417,6 +413,83 @@ polyfill yourself.
   sun. Results change only for a horizon that varies by direction: usually by seconds, but
   by a minute or more for a steep horizon at high latitude.
 - Times based on degrees, such as `tzeit()`, and the molad are the same.
+
+**`HebrewCalendar.getHolidaysForYear()` is gone**, along with the `HolidayYearMap` type.
+It returned a `Map` keyed by `HDate.toString()`. To look up one date, use
+`getHolidaysOnDate(hd)`, which also returns the events of both schedules when you omit
+`il`. For a whole year, use `getHolidaysForYearArray(year, il)`, which returns one
+schedule in date order.
+
+**`greg`, `gematriya()` and `gematriyaStrToNum()` are no longer exported.** Import them
+from `@hebcal/hdate` instead. `HDate`, `months` and `Locale` are still exported from
+`@hebcal/core`.
+
+```javascript
+import {calendar} from '@hebcal/core';
+import {gematriya} from '@hebcal/hdate';
+```
+
+If you load `dist/bundle.js` or `dist/bundle.min.js` with a `<script>` tag,
+`hebcal.greg`, `hebcal.gematriya` and `hebcal.gematriyaStrToNum` are gone too.
+`@hebcal/hdate` has no bundle of its own, only ES modules, so import it from a
+`<script type="module">` or with a bundler if you need them.
+
+**These are also gone:**
+
+| Version 6                    | Version 7                                                  |
+| ---------------------------- | ---------------------------------------------------------- |
+| `Event.getFlags()`           | `hasFlag()`, `flagNames()`, or the `mask` property         |
+| `options.ashkenazi: true`    | `options.locale: 'ashkenazi'`                              |
+| `Location.getLocationName()` | `getName()`                                                |
+| `Location.getTimeZone()`     | `getTzid()`                                                |
+| `Location.legacyTzToTzid()`  | none; its `Etc/GMT` results had the wrong sign             |
+| `Location.getUsaTzid()`      | none; copy it from version 6 if you use Zip-Codes.com data |
+
+`options.ashkenazi` is now ignored with a console warning, like any unknown option.
+
+**Some `calendar()` options that used to be ignored now take effect:**
+
+- `candleLightingMins: 18` means 18 minutes in Israel too. It used to be replaced by the
+  default for the city (20, 30 or 40 minutes). Leave the option out to get that default. **If
+  your app always passes 18, for example from a form, candle lighting in Jerusalem moves
+  22 minutes later.**
+- `il: false` uses the Diaspora schedule even if `location` is in Israel, including the
+  Diaspora end time for minor fasts. Leave `il` out to let the location decide. If your
+  code always passes a boolean, such as `il: Boolean(x)`, check that you mean it.
+- `month` must be valid. A Gregorian month is a number from 1 to 12 or a string of digits
+  such as `'4'`. A name such as `'April'`, and `0`, used to return the whole year, and now
+  throw a `RangeError`. Hebrew month names still work when `isHebrewYear` is `true`.
+
+**`calendar()` now throws in three more cases:**
+
+- `numYears` greater than 1 together with `month`. `numYears` used to be ignored. Call
+  `calendar()` once per year to get the same month of several years.
+- `start` after `end`. This used to return an empty array or throw an unclear error,
+  depending on the other options.
+- a negative `numYears`. This also used to return an empty array or throw an unclear error.
+
+**`memo`, `emoji` and `alarm` are `readonly` on `HolidayEvent`.** Holiday events are
+cached and shared, so a change such as `ev.memo = '...'` shows up in later calls too.
+TypeScript now reports it as an error; nothing is enforced at runtime. A subclass that set
+these fields in its constructor should pass them to `super()` in `attrs`. To change one of
+these events, make a copy:
+
+```javascript
+const copy = Object.assign(Object.create(Object.getPrototypeOf(ev)), ev, {
+  memo: 'Seder at 7pm',
+});
+```
+
+### `HebrewCalendar` is deprecated
+
+It still works in version 7. Replace each static method with the function of the same
+name, imported from `@hebcal/core`. These are the exceptions:
+
+| Deprecated                                  | Use instead                                     |
+| ------------------------------------------- | ----------------------------------------------- |
+| `HebrewCalendar.getYahrzeit()`              | `yahrzeit()` from `@hebcal/hdate`               |
+| `HebrewCalendar.getBirthdayOrAnniversary()` | `birthdayOrAnniversary()` from `@hebcal/hdate`  |
+| `HebrewCalendar.version()`                  | `version`, which is a string and not a function |
 
 ## Usage
 

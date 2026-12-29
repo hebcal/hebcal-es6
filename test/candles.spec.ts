@@ -310,7 +310,7 @@ test('candleLightingMins-Israel-20', () => {
   let ev = calendar(options)[0];
   expect((ev as CandleLightingEvent).eventTimeStr).toBe('19:12');
   ev = calendar({...options, candleLightingMins: 18})[0];
-  expect((ev as CandleLightingEvent).eventTimeStr).toBe('19:12');
+  expect((ev as CandleLightingEvent).eventTimeStr).toBe('19:14');
   ev = calendar({...options, candleLightingMins: 22})[0];
   expect((ev as CandleLightingEvent).eventTimeStr).toBe('19:10');
   ev = calendar({...options, candleLightingMins: 20})[0];
@@ -323,6 +323,27 @@ test('candleLightingMins-Israel-20', () => {
   expect((ev as CandleLightingEvent).eventTimeStr).toBe('19:31');
   ev = calendar({...options, candleLightingMins: 0})[0];
   expect((ev as CandleLightingEvent).eventTimeStr).toBe('19:32');
+});
+
+test('explicit candleLightingMins=18 is honored in Jerusalem', () => {
+  const lighting = (candleLightingMins?: number) =>
+    (
+      calendar({
+        start: new Date(2026, 0, 2),
+        end: new Date(2026, 0, 2),
+        noHolidays: true,
+        location: Location.lookup('Jerusalem'),
+        candlelighting: true,
+        candleLightingMins,
+      })[0] as CandleLightingEvent
+    ).eventTimeStr;
+  expect(lighting(17)).toBe('16:30');
+  expect(lighting(18)).toBe('16:29');
+  expect(lighting(-18)).toBe('16:29');
+  expect(lighting(19)).toBe('16:28');
+  // default for Jerusalem is 40 minutes
+  expect(lighting(40)).toBe('16:07');
+  expect(lighting()).toBe('16:07');
 });
 
 const jerusalemSeaLevel = new Location(
@@ -385,7 +406,26 @@ test('jerusalem31', () => {
   expect(items).toEqual(expected);
 });
 
-test('jerusalem18-forced-to-40', () => {
+test('jerusalem default is 40 minutes', () => {
+  const options: CalOptions = {
+    start: new Date(2020, 2, 1),
+    end: new Date(2020, 2, 31),
+    location: jerusalemSeaLevel,
+    candlelighting: true,
+  };
+  const events = calendar(options);
+  const candleEvents = events.filter(ev => ev.getDesc() === 'Candle lighting');
+  const items = candleEvents.map(eventTitleDateTime);
+  const expected = [
+    {dt: '2020-03-06T17:00:00+02:00', desc: 'Candle lighting'},
+    {dt: '2020-03-13T17:05:00+02:00', desc: 'Candle lighting'},
+    {dt: '2020-03-20T17:10:00+02:00', desc: 'Candle lighting'},
+    {dt: '2020-03-27T18:15:00+03:00', desc: 'Candle lighting'},
+  ];
+  expect(items).toEqual(expected);
+});
+
+test('jerusalem 18 minutes is not forced to 40', () => {
   const options: CalOptions = {
     start: new Date(2020, 2, 1),
     end: new Date(2020, 2, 31),
@@ -397,10 +437,10 @@ test('jerusalem18-forced-to-40', () => {
   const candleEvents = events.filter(ev => ev.getDesc() === 'Candle lighting');
   const items = candleEvents.map(eventTitleDateTime);
   const expected = [
-    {dt: '2020-03-06T17:00:00+02:00', desc: 'Candle lighting'},
-    {dt: '2020-03-13T17:05:00+02:00', desc: 'Candle lighting'},
-    {dt: '2020-03-20T17:10:00+02:00', desc: 'Candle lighting'},
-    {dt: '2020-03-27T18:15:00+03:00', desc: 'Candle lighting'},
+    {dt: '2020-03-06T17:22:00+02:00', desc: 'Candle lighting'},
+    {dt: '2020-03-13T17:27:00+02:00', desc: 'Candle lighting'},
+    {dt: '2020-03-20T17:32:00+02:00', desc: 'Candle lighting'},
+    {dt: '2020-03-27T18:37:00+03:00', desc: 'Candle lighting'},
   ];
   expect(items).toEqual(expected);
 });
@@ -703,7 +743,7 @@ test('sedra-memo', () => {
     location: Location.lookup('Miami'),
     candlelighting: true,
     sedrot: true,
-    ashkenazi: true,
+    locale: 'ashkenazi',
   });
   const ev = events[0];
   expect(ev.getDesc()).toBe('Candle lighting');
@@ -1176,7 +1216,7 @@ describe('candle-lighting flags', () => {
       location: Location.lookup('New York')!,
     });
     const ev = events.find(e => e.getDesc() === 'Candle lighting');
-    return ev && {time: (ev as TimedEvent).eventTimeStr, mask: ev.getFlags()};
+    return ev && {time: (ev as TimedEvent).eventTimeStr, mask: ev.mask};
   };
 
   test.each([
@@ -1223,7 +1263,7 @@ describe('candle-lighting flags', () => {
       });
       for (const ev of events) {
         const both = LIGHT_CANDLES | LIGHT_CANDLES_TZEIS;
-        expect((ev.getFlags() & both) === both, ev.render('en')).toBe(false);
+        expect((ev.mask & both) === both, ev.render('en')).toBe(false);
       }
     }
   });
