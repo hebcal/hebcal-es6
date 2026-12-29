@@ -1,4 +1,3 @@
-import 'temporal-polyfill/global';
 import {GeoLocation, NOAACalculator} from '@hebcal/noaa';
 import {HDate, getPseudoISO, getTimezoneOffset, isDate, pad2} from '@hebcal/hdate';
 import {Molad} from './molad.js';
@@ -17,13 +16,8 @@ import {
 } from './horizon.js';
 
 /**
- * Converts an instant to a `Date`, discarding milliseconds.
- *
- * Zmanim are read out to the minute, and every accessor here reduces to an
- * instant, so we ask `@hebcal/noaa` for epoch milliseconds rather than a
- * `Temporal.ZonedDateTime`. Resolving the IANA zone to build a
- * `ZonedDateTime` costs roughly 750ns and nothing downstream uses it, which
- * made it the single most expensive step in a sunrise/sunset calculation.
+ * Converts epoch milliseconds to a `Date`, discarding the fraction of a
+ * second. `NaN`, meaning there is no such time, becomes an `Invalid Date`.
  */
 function millisToDate(millis: number): Date {
   const res = new Date(millis);
@@ -36,8 +30,8 @@ function millisToDate(millis: number): Date {
 
 /**
  * Length of one temporal (halachic) hour in milliseconds, i.e. one twelfth of
- * the day. Mirrors `NOAACalculator.getTemporalHour()`, including its floor, so
- * that results stay identical to the `ZonedDateTime` code path.
+ * the day. Unlike `NOAACalculator.getTemporalHour()`, the result is rounded
+ * down to a whole millisecond.
  */
 function temporalHourMillis(startOfDay: number, endOfDay: number): number {
   return Math.floor((endOfDay - startOfDay) / 12);
@@ -84,7 +78,6 @@ function addTemporalHours(
  */
 export class Zmanim {
   private readonly hdate: HDate;
-  private readonly plainDate: Temporal.PlainDate;
   private readonly gloc: GeoLocation;
   private readonly noaa: NOAACalculator;
   private useElevation: boolean;
@@ -102,16 +95,8 @@ export class Zmanim {
   constructor(gloc: GeoLocation, date: Date | HDate, useElevation: boolean) {
     this.hdate = new HDate(date);
     const dt = isDate(date) ? date : this.hdate.greg();
-    // The constructor is ~1.8x cheaper than PlainDate.from(), which has to
-    // walk a property bag and apply overflow handling. The fields come from a
-    // real Date, so they are always in range and never need constraining.
-    this.plainDate = new Temporal.PlainDate(
-      dt.getFullYear(),
-      dt.getMonth() + 1,
-      dt.getDate()
-    );
     this.gloc = gloc;
-    this.noaa = new NOAACalculator(gloc, this.plainDate);
+    this.noaa = new NOAACalculator(gloc, dt);
     this.useElevation = Boolean(useElevation);
   }
   /**
@@ -150,29 +135,29 @@ export class Zmanim {
     );
   }
   /**
-   * Sunrise for a given zenith as epoch milliseconds, mirroring what
-   * `NOAACalculator.getSunrise()` / `getSeaLevelSunrise()` /
-   * `getSunriseOffsetByDegrees()` compute, minus the `ZonedDateTime`.
+   * Sunrise for a given zenith as epoch milliseconds, or `NaN` if the sun
+   * does not reach that zenith.
    *
-   * Note that noaa's degree-based accessors pass `adjustForElevation = true`
-   * as well; the adjustment is a no-op unless the zenith is exactly
-   * {@link GEOMETRIC_ZENITH}, which is why degree-based zmanim are unaffected
-   * by elevation.
+   * `useElevation` matters only when the zenith is exactly
+   * {@link GEOMETRIC_ZENITH}. `@hebcal/noaa` never adjusts any other angle,
+   * which is why degree-based zmanim are unaffected by elevation.
    */
   private sunriseMillis(zenith: number, useElevation: boolean): number {
-    const utc = useElevation
-      ? this.noaa.getUTCSunrise0(zenith)
-      : this.noaa.getUTCSeaLevelSunrise(zenith);
-    return this.noaa.getEpochMillisFromTime(utc, true);
+    const sunrise =
+      zenith === GEOMETRIC_ZENITH && !useElevation
+        ? this.noaa.getSeaLevelSunrise()
+        : this.noaa.getSunriseOffsetByDegrees(zenith);
+    return sunrise ? sunrise.getTime() : Number.NaN;
   }
   /**
    * Sunset counterpart of {@link sunriseMillis}.
    */
   private sunsetMillis(zenith: number, useElevation: boolean): number {
-    const utc = useElevation
-      ? this.noaa.getUTCSunset0(zenith)
-      : this.noaa.getUTCSeaLevelSunset(zenith);
-    return this.noaa.getEpochMillisFromTime(utc, false);
+    const sunset =
+      zenith === GEOMETRIC_ZENITH && !useElevation
+        ? this.noaa.getSeaLevelSunset()
+        : this.noaa.getSunsetOffsetByDegrees(zenith);
+    return sunset ? sunset.getTime() : Number.NaN;
   }
   /**
    * Upper edge of the Sun appears over the eastern horizon in the morning (0.833° above horizon)
@@ -223,9 +208,7 @@ export class Zmanim {
    * If elevation is enabled, this function will include elevation in the calculation.
    */
   gregEve(): Date {
-    const prev0 = this.plainDate.subtract({days: 1});
-    const prev = new Date(prev0.year, prev0.month - 1, prev0.day);
-    const zman = new Zmanim(this.gloc, prev, this.useElevation);
+    const zman = new Zmanim(this.gloc, this.hdate.prev(), this.useElevation);
     return zman.sunset();
   }
   /**
@@ -252,7 +235,7 @@ export class Zmanim {
   private chatzotMillis(): number {
     const startOfDay = this.sunriseMillis(GEOMETRIC_ZENITH, false);
     const endOfDay = this.sunsetMillis(GEOMETRIC_ZENITH, false);
-    // NOAACalculator.getSunTransit(): sunrise plus 6 temporal hours
+    // Not NOAACalculator.getSunTransit(), which is astronomical noon
     return startOfDay + temporalHourMillis(startOfDay, endOfDay) * 6;
   }
   /**
@@ -277,21 +260,6 @@ export class Zmanim {
   alotHaShachar72(): Date {
     return this.sunriseOffset(-72, false, false);
   }
-  /**
-   * Same as {@link alotHaShachar72}, but returns a `Temporal.ZonedDateTime`
-   * with seconds precision (instead of a `Date` rounded to the minute), or
-   * `null` if sunrise cannot be calculated for this date and location.
-   */
-  alotHaShachar72zdt(): Temporal.ZonedDateTime | null {
-    const zdt = this.useElevation
-      ? this.noaa.getSunrise()
-      : this.noaa.getSeaLevelSunrise();
-    if (!zdt) {
-      return null;
-    }
-    return zdt.subtract({minutes: 72});
-  }
-
   /**
    * Earliest talis & tefillin – Misheyakir; Sun is 11.5° below the horizon in the morning.
    * Because degree-based functions estimate the amount of light in the sky,
@@ -527,17 +495,13 @@ export class Zmanim {
    * Nightfall – Tzeit HaKochavim; calculated as 72 minutes after sunset
    * (or sea-level sunset, depending on the `useElevation` setting).
    *
-   * Returns a `Temporal.ZonedDateTime` with seconds precision, or `null` if
-   * sunset cannot be calculated for this date and location.
+   * Unlike most methods of this class, the result keeps its milliseconds, and
+   * is `null` (instead of an `Invalid Date`) if sunset cannot be calculated
+   * for this date and location.
    */
-  tzeit72(): Temporal.ZonedDateTime | null {
-    const zdt = this.useElevation
-      ? this.noaa.getSunset()
-      : this.noaa.getSeaLevelSunset();
-    if (!zdt) {
-      return null;
-    }
-    return zdt.add({minutes: 72});
+  tzeit72(): Date | null {
+    const sunset = this.sunsetMillis(GEOMETRIC_ZENITH, this.useElevation);
+    return Number.isNaN(sunset) ? null : new Date(sunset + 72 * 60 * 1000);
   }
   /**
    * Alias for sunrise
@@ -591,11 +555,11 @@ export class Zmanim {
    *   {azimuth: 120, elevation: 0},
    * ];
    * Zmanim.formatISOWithTimeZone(tzid, zmanim.visibleSunrise(ridge));
-   * // '2026-10-29T06:09:43+02:00'
+   * // '2026-10-29T06:09:40+02:00'
    * // A function of azimuth (degrees clockwise from true north)
    * Zmanim.formatISOWithTimeZone(tzid, zmanim.visibleSunrise((az) => (az > 70 && az < 110 ? 5 : 0)));
    * // '2026-10-29T06:19:24+02:00'
-   * // A flat profile of 0 reproduces sunrise() to within a second
+   * // A flat profile of 0 is within a few seconds of sunrise()
    * Zmanim.formatISOWithTimeZone(tzid, zmanim.visibleSunrise(0));
    * // '2026-10-29T05:52:46+02:00'
    * Zmanim.formatISOWithTimeZone(tzid, zmanim.sunrise());
@@ -664,40 +628,21 @@ export class Zmanim {
    * @param rising `true` for the morning, `false` for the evening
    */
   private visibleSunMillis(horizon: HorizonProfile, rising: boolean): Date {
-    const lat = this.gloc.getLatitude();
-    const lon = this.gloc.getLongitude();
     const timeAt = (a: number): number => {
-      // adjustZenith() silently folds in refraction + semidiameter when the
-      // zenith is exactly 90° (GEOMETRIC_ZENITH), which would corrupt the
+      // @hebcal/noaa folds in refraction + the sun's radius when the zenith
+      // is exactly 90° (GEOMETRIC_ZENITH), which would corrupt the
       // geometric-altitude mapping. Nudge by 1e-9° — far below the 0.0005°
       // bisection tolerance, so harmless — to steer clear of that branch.
       let zenith = 90 - a;
       if (zenith === 90) {
         zenith = 90 + 1e-9;
       }
-      const utc = rising
-        ? this.noaa.getUTCSeaLevelSunrise(zenith)
-        : this.noaa.getUTCSeaLevelSunset(zenith);
-      return this.noaa.getEpochMillisFromTime(utc, rising);
+      return rising
+        ? this.sunriseMillis(zenith, false)
+        : this.sunsetMillis(zenith, false);
     };
-    const azimuthAt = (t: number): number => {
-      // The zone must be 'UTC': getSolarAzimuth() reads .hour/.minute/.second
-      // as UTC wall-clock fields.
-      const zdt =
-        Temporal.Instant.fromEpochMilliseconds(t).toZonedDateTimeISO('UTC');
-      // getSolarAzimuth() uses atan() without quadrant resolution, so its
-      // result is only correct modulo 180°. Fold into [0,180) and add 180° in
-      // the evening so morning azimuths lie in (0°,180°) and evening ones in
-      // (180°,360°). This is a no-op for an already-correct azimuth (a correct
-      // morning azimuth is already in (0°,180°); a correct evening azimuth maps
-      // to itself), so it stays correct if a future noaa resolves the quadrant.
-      let az = NOAACalculator.getSolarAzimuth(zdt, lat, lon);
-      az = ((az % 180) + 180) % 180;
-      if (!rising) {
-        az += 180;
-      }
-      return az;
-    };
+    const azimuthAt = (t: number): number =>
+      NOAACalculator.getSolarAzimuth(new Date(t), this.gloc);
     const g = (a: number): number =>
       upperLimbApparentAltitude(a) -
       horizonElevation(horizon, azimuthAt(timeAt(a)));
@@ -756,27 +701,6 @@ export class Zmanim {
   }
 
   /**
-   * Used by Molad based _zmanim_ to determine if _zmanim_ occur during the current day.
-   * @return previous midnight
-   */
-  private getMidnightLastNight(): Temporal.ZonedDateTime {
-    // reset hour, minutes, seconds and millis
-    return this.plainDate.toZonedDateTime({
-      timeZone: this.gloc.getTimeZone(),
-    });
-  }
-
-  /**
-   * Used by Molad based _zmanim_ to determine if _zmanim_ occur during the current day.
-   * @return following midnight
-   */
-  private getMidnightTonight(): Temporal.ZonedDateTime {
-    return this.plainDate.add({days: 1}).toZonedDateTime({
-      timeZone: this.gloc.getTimeZone(),
-    });
-  }
-
-  /**
    * Returns the Date of the _molad_ based time if it occurs on the current date. Since _Kiddush Levana_
    * can only be said during the day, there are parameters to limit it to between _alos_ and _tzais_. If
    * the time occurs between _alos_ and _tzais_, _tzais_ will be returned.
@@ -797,33 +721,30 @@ export class Zmanim {
    *         returned.
    */
   private getMoladBasedTime(
-    moladBasedTime: Temporal.ZonedDateTime,
-    alos: Temporal.ZonedDateTime | null,
-    tzais: Temporal.ZonedDateTime | null,
+    moladBasedTime: Date,
+    alos: Date | null,
+    tzais: Date | null,
     techila: boolean
-  ): Temporal.ZonedDateTime | null {
-    const lastMidnight = this.getMidnightLastNight();
-    const midnightTonight = this.getMidnightTonight();
-
+  ): Date | null {
+    const millis = moladBasedTime.getTime();
+    // Midnight here is on the location's clock, not that of the process
     if (
-      Temporal.ZonedDateTime.compare(moladBasedTime, lastMidnight) < 0 ||
-      Temporal.ZonedDateTime.compare(moladBasedTime, midnightTonight) > 0
+      millis < this.noaa.getStartOfDay().getTime() ||
+      millis > this.noaa.getEndOfDay().getTime()
     ) {
       return null; // Invalid time, bailout
     }
     if (alos === null || tzais === null) {
-      return moladBasedTime.withTimeZone(this.gloc.getTimeZone()); // Not enough info to adjust
+      return moladBasedTime; // Not enough info to adjust
     }
-    if (
-      Temporal.ZonedDateTime.compare(moladBasedTime, alos) > 0 &&
-      Temporal.ZonedDateTime.compare(moladBasedTime, tzais) < 0
-    ) {
+    // Comparisons with an Invalid Date are false, so it is ignored like null
+    if (millis > alos.getTime() && millis < tzais.getTime()) {
       // It's the daytime (after alos but before tzais)
-      // get the next/prev night
-      return techila ? tzais : alos;
+      // get the next/prev night. Copy it: a Date is mutable.
+      return new Date(techila ? tzais : alos);
     }
     // It's the night, the provided time is valid
-    return moladBasedTime.withTimeZone(this.gloc.getTimeZone());
+    return moladBasedTime;
   }
 
   /**
@@ -843,14 +764,14 @@ export class Zmanim {
    *            the end of the Jewish day. If Kidush Levana occurs during the day (starting at alos and ending at
    *            tzais), the time returned will be alos. If either the alos or tzais parameters are null, no daytime
    *            adjustment will be made.
-   * @return the `Temporal.ZonedDateTime` representing the moment halfway between molad and molad. If the time
+   * @return the `Date` representing the moment halfway between molad and molad. If the time
    *         occurs between _alos_ and _tzais_, _alos_ will be returned. If the _zman_ will not occur on this
    *         day, `null` will be returned.
    */
   getSofZmanKidushLevanaBetweenMoldos(
-    alos: Temporal.ZonedDateTime | null = null,
-    tzais: Temporal.ZonedDateTime | null = null
-  ): Temporal.ZonedDateTime | null {
+    alos: Date | null = null,
+    tzais: Date | null = null
+  ): Date | null {
     const hd = this.hdate;
 
     // Do not calculate for impossible dates, but account for extreme cases. In the extreme case of Rapa Iti in French
@@ -888,14 +809,14 @@ export class Zmanim {
    * @param tzais
    *            the end of the Jewish day. If either the _alos_ or _tzais_ parameters are null, no daytime
    *            adjustment will be made.
-   * @return the `Temporal.ZonedDateTime` representing the moment 15 days after the _molad_. If the time occurs
+   * @return the `Date` representing the moment 15 days after the _molad_. If the time occurs
    *         between _alos_ and _tzais_, _alos_ will be returned. If the _zman_ will not occur on this day,
    *         `null` will be returned.
    */
   getSofZmanKidushLevana15Days(
-    alos: Temporal.ZonedDateTime | null = null,
-    tzais: Temporal.ZonedDateTime | null = null
-  ): Temporal.ZonedDateTime | null {
+    alos: Date | null = null,
+    tzais: Date | null = null
+  ): Date | null {
     const hd = this.hdate;
 
     // Do not calculate for impossible dates, but account for extreme cases. In the extreme case of Rapa Iti in
@@ -930,14 +851,14 @@ export class Zmanim {
    *            _tzais_), the time returned will be _tzais_. If either the _alos_ or _tzais_ parameters
    *            are null, no daytime adjustment will be made.
    *
-   * @return the `Temporal.ZonedDateTime` representing the moment 3 days after the molad. If the time occurs
+   * @return the `Date` representing the moment 3 days after the molad. If the time occurs
    *         between _alos_ and _tzais_, _tzais_ will be returned. If the _zman_ will not occur on this day,
    *         `null` will be returned.
    */
   getTchilasZmanKidushLevana3Days(
-    alos: Temporal.ZonedDateTime | null = null,
-    tzais: Temporal.ZonedDateTime | null = null
-  ): Temporal.ZonedDateTime | null {
+    alos: Date | null = null,
+    tzais: Date | null = null
+  ): Date | null {
     const hd = this.hdate;
 
     // Do not calculate for impossible dates, but account for extreme cases. Tchilas zman kiddush Levana 3 days for
@@ -950,7 +871,7 @@ export class Zmanim {
     }
 
     const molad = new Molad(hd.getFullYear(), hd.getMonth());
-    let zman: Temporal.ZonedDateTime | null = this.getMoladBasedTime(
+    let zman: Date | null = this.getMoladBasedTime(
       molad.getTchilasZmanKidushLevana3Days(),
       alos,
       tzais,
@@ -977,10 +898,10 @@ export class Zmanim {
    * Returns the point in time of the _Molad_, if it occurs on this date. For the traditional day of week, hour,
    * minute and chalakim, see {@link Molad} and its {@link Molad.render} method.
    *
-   * @return the `Temporal.ZonedDateTime` representing the moment of the molad. If the _molad_ does not occur on
+   * @return the `Date` representing the moment of the molad. If the _molad_ does not occur on
    *         this day, `null` will be returned.
    */
-  getZmanMolad(): Temporal.ZonedDateTime | null {
+  getZmanMolad(): Date | null {
     const hd = this.hdate;
 
     // Optimize to not calculate for impossible dates, but account for extreme cases. The molad in the extreme case of Rapa
@@ -991,7 +912,7 @@ export class Zmanim {
     }
 
     const molad = new Molad(hd.getFullYear(), hd.getMonth());
-    let zman: Temporal.ZonedDateTime | null = this.getMoladBasedTime(
+    let zman: Date | null = this.getMoladBasedTime(
       molad.getInstant(),
       null,
       null,
@@ -1019,13 +940,13 @@ export class Zmanim {
    * @param tzais
    *            the end of the Jewish day. If either the _alos_ or _tzais_ parameters are null, no daytime
    *            adjustment will be made.
-   * @return the `Temporal.ZonedDateTime` representing the moment 7 days after the molad. If the _zman_
+   * @return the `Date` representing the moment 7 days after the molad. If the _zman_
    *         will not occur on this day, `null` will be returned.
    */
   getTchilasZmanKidushLevana7Days(
-    alos: Temporal.ZonedDateTime | null = null,
-    tzais: Temporal.ZonedDateTime | null = null
-  ): Temporal.ZonedDateTime | null {
+    alos: Date | null = null,
+    tzais: Date | null = null
+  ): Date | null {
     const hd = this.hdate;
 
     // Optimize to not calculate for impossible dates, but account for extreme cases. Tchilas zman kiddush Levana 7 days for

@@ -13,12 +13,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Fix lint:** `npm run fix` (runs `oxlint --fix`, then `prettier --write .`)
 - **Coverage:** `npm run coverage`
 - **API docs:** `npm run docs` (runs `typedoc` into `docs/`)
-  - **Expected baseline: 7 warnings, none from our source.** 4 are `{@link}`s inside
-    `@hebcal/hdate`'s `greg` comments, 2 are dangling Java references inside
-    `@hebcal/noaa`, and 1 is a cosmetic asset-path notice. They are known and
-    accepted — see `externalSymbolLinkMappings` in `typedoc.json` for the ones
-    that could be fixed.
-  - **Anything above 7, or any warning naming a file in `src/`, is a regression.**
+  - **Expected baseline: 4 warnings, none from our source.** All 4 are `{@link}`s
+    inside `@hebcal/hdate`'s `greg` comments. They are known and accepted.
+  - **Anything above 4, or any warning naming a file in `src/`, is a regression.**
     Since the count never goes to zero, CI does not enforce it; check it by eye
     when you touch doc comments.
 
@@ -46,7 +43,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `@hebcal/hdate` — Hebrew date primitives (HDate, months, gematriya, locale)
 - `@hebcal/noaa` — NOAA solar calculator, GeoLocation
-- `temporal-polyfill` — Temporal API polyfill
 
 ### Localization
 
@@ -112,6 +108,9 @@ For tree-shaking, prefer deep imports: `import {getHolidaysOnDate} from '@hebcal
   the TypeScript `private` keyword or `@internal`.
 - JSDoc type annotations (`@enum`, `@readonly`, `@type`) are ignored by TypeDoc in
   a TS codebase; let the types speak.
-- Zmanim methods returning `Date` yield an **`Invalid Date`** when a time can't be
-  computed; the `Temporal`-returning ones yield **`null`**. Don't describe either
-  as the other.
+- Most Zmanim methods yield an **`Invalid Date`** when a time can't be computed.
+  Those typed `Date | null` (`tzeit72`, `getZmanMolad` and the
+  Kiddush Levana methods) yield **`null`**. Don't describe either as the other.
+- A `Date` has no time zone. To read an hour or find midnight, use the location's zone
+  (`location.getTimeZoneOffset()`, `NOAACalculator.getStartOfDay()`), never local
+  getters or setters, which use the process's zone.

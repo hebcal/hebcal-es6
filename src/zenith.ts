@@ -16,7 +16,7 @@ export const GEOMETRIC_ZENITH = 90;
 
 /**
  * The zenith of civil twilight; the sun is 6° below the horizon.
- * Matches `NOAACalculator.CIVIL_ZENITH`.
+ * Matches `CIVIL_ZENITH` in `@hebcal/noaa`.
  */
 export const CIVIL_ZENITH = GEOMETRIC_ZENITH + 6;
 

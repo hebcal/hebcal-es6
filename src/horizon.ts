@@ -64,8 +64,9 @@ export type HorizonProfile =
   number | readonly HorizonSample[] | ((azimuth: number) => number);
 
 /**
- * The sun's angular semidiameter in degrees (16 arcminutes), matching the
- * value `@hebcal/noaa` folds into its `GEOMETRIC_ZENITH` adjustment.
+ * The sun's angular semidiameter in degrees: a constant 16 arcminutes, as the
+ * Chai Tables use. `@hebcal/noaa` instead varies it with the date, from 15.7
+ * to 16.3 arcminutes, when calculating sunrise and sunset.
  */
 export const SOLAR_SEMIDIAMETER = 16 / 60;
 

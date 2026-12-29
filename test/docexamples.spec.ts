@@ -302,7 +302,7 @@ test('molad.ts Molad class example', () => {
 
 test('molad.ts getInstant() example', () => {
   const m = new Molad(5784, months.NISAN);
-  expect(m.getInstant().toString()).toBe('2024-04-08T20:36:26.837+00:00[UTC]');
+  expect(m.getInstant().toISOString()).toBe('2024-04-08T20:36:26.837Z');
 });
 
 test('molad.ts render() example', () => {
@@ -472,7 +472,7 @@ test('zmanim.ts visibleSunrise() example', () => {
     {azimuth: 120, elevation: 0},
   ];
   expect(Zmanim.formatISOWithTimeZone(tzid, zmanim.visibleSunrise(ridge))).toBe(
-    '2026-10-29T06:09:43+02:00'
+    '2026-10-29T06:09:40+02:00'
   );
   expect(
     Zmanim.formatISOWithTimeZone(
@@ -632,7 +632,7 @@ test('README: 0th birthday exists, 0th yahrzeit does not', () => {
   expect(HebrewCalendar.getYahrzeit(5773, dt)).toBeUndefined();
 });
 
-test('README: Temporal-returning zmanim yield null, Date-returning yield Invalid Date', () => {
+test('README: most zmanim yield Invalid Date, a few yield null', () => {
   // Svalbard in midsummer: the sun never reaches the relevant angles
   const svalbard = new Location(
     78.2232,
@@ -643,8 +643,8 @@ test('README: Temporal-returning zmanim yield null, Date-returning yield Invalid
     'NO'
   );
   const z = new Zmanim(svalbard, new HDate(new Date(2024, 5, 21)), false);
-  expect(z.tzeit().getTime()).toBeNaN(); // Date => Invalid Date
-  expect(z.tzeit72()).toBeNull(); // Temporal => null
+  expect(z.tzeit().getTime()).toBeNaN();
+  expect(z.tzeit72()).toBeNull();
 });
 
 test('README: yerushalmi alias resolves to the registered calendar name', () => {

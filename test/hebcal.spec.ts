@@ -609,7 +609,7 @@ test('year0', () => {
 
 test('version', () => {
   // the bare export is a string constant; HebrewCalendar.version() is a method
-  expect(version.substring(0, version.indexOf('.'))).toBe('6');
+  expect(version.substring(0, version.indexOf('.'))).toBe('7');
   expect(HebrewCalendar.version()).toBe(version);
 });
 

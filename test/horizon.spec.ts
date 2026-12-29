@@ -84,23 +84,3 @@ test('upperLimbApparentAltitude(-0.8333) ≈ 0', () => {
 test('SOLAR_SEMIDIAMETER is 16 arcminutes', () => {
   expect(SOLAR_SEMIDIAMETER).toBeCloseTo(16 / 60, 10);
 });
-
-test('azimuth normalisation is a no-op for already-correct inputs', () => {
-  // Mirrors the arithmetic inlined in Zmanim.visibleSunMillis. This pins the
-  // invariant that the modulo-180 fold leaves an already-correct morning
-  // azimuth (0°,180°) and evening azimuth (180°,360°) unchanged, so the
-  // normalisation stays correct if a future @hebcal/noaa resolves the quadrant.
-  const normalize = (raw: number, rising: boolean): number => {
-    let az = ((raw % 180) + 180) % 180;
-    if (!rising) {
-      az += 180;
-    }
-    return az;
-  };
-  for (const morning of [0.0001, 45, 90, 135, 179.9]) {
-    expect(normalize(morning, true)).toBeCloseTo(morning, 9);
-  }
-  for (const evening of [180.0001, 225, 270, 315, 359.9]) {
-    expect(normalize(evening, false)).toBeCloseTo(evening, 9);
-  }
-});

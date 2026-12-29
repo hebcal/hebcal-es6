@@ -338,40 +338,91 @@ console.log(reading.name.he);
 console.log(reading.summary);
 ```
 
-## `Date`, `Temporal`, and what's coming in v7
+## Dates, times and time zones
 
-Solar calculations in this library run on
-[Temporal](https://tc39.es/proposal-temporal/docs/), which arrives via the
-`@hebcal/noaa` dependency. It is supplied by `temporal-polyfill`, imported through
-its `/global` entry point — that installs `Temporal` onto `globalThis` only when
-`globalThis.Temporal` is absent, so on an engine that ships Temporal natively you
-transparently get the native implementation instead.
+Every time in this library is a native `Date`. A `Date` is a moment, and carries no
+time zone, so supply the location's zone when you display one:
 
-Temporal is newer than most of the JavaScript standard library, but it has been
-running in production here for over two years. It is worth the dependency: unlike
-`Date`, it models instants, wall-clock times, and time zones as distinct things,
-which is exactly the distinction zmanim arithmetic depends on. Getting DST
-transitions and standard-time offsets right with `Date` alone means a lot of
-error-prone manual bookkeeping.
+```javascript
+import {HDate, Location, Zmanim} from '@hebcal/core';
 
-The awkward part today is that the public API is still mostly `Date`-based, and
-`Zmanim` in particular mixes the two — most methods return a `Date` rounded to the
-minute, while a few (`tzeit72()`, `alotHaShachar72zdt()`, the Kiddush Levana methods
-on `Molad`) return a `Temporal.ZonedDateTime` with seconds precision. Where a
-`Date`-returning method can't compute a time — far enough north or south that the sun
-doesn't cross the relevant angle — it returns an `Invalid Date`; the
-`Temporal`-returning ones return `null` instead.
+const location = Location.lookup('Jerusalem');
+const tzid = location.getTzid();
+const zmanim = new Zmanim(location, new HDate(new Date(2024, 3, 8)), false);
 
-That split is transitional. The intent is to move the library to `Temporal`
-throughout, which is a breaking change and so is planned for `@hebcal/core` version 7.
-Until then, checking `Number.isNaN(dt.getTime())` on `Date` results and `=== null` on
-`Temporal` results is the portable approach.
+Zmanim.formatISOWithTimeZone(tzid, zmanim.tzeit()); // '2024-04-08T19:40:30+03:00'
+zmanim.tzeit().toLocaleTimeString('en-US', {timeZone: tzid}); // '7:40:30 PM'
+```
+
+Avoid `getHours()`, `setHours()` and other local-time methods on these values: they use
+the time zone of the computer running the code, not that of the location.
+
+Where a time can't be computed — far enough north or south that the sun doesn't cross
+the relevant angle — most `Zmanim` methods return an `Invalid Date`, so check
+`Number.isNaN(dt.getTime())`. `tzeit72()`, `getZmanMolad()` and
+the Kiddush Levana methods of `Zmanim` return `null` instead.
+
+## Upgrading from version 6
+
+Version 7 calculates solar times with `@hebcal/noaa` 0.50, a new port of KosherJava's
+calculator, and no longer uses `Temporal`. It requires Node.js 24 or later.
+
+**Methods that returned a `Temporal.ZonedDateTime` now return a `Date`.** Their names are
+the same, and those that could return `null` still do:
+
+- `Zmanim`: `tzeit72()`, `getZmanMolad()`,
+  `getTchilasZmanKidushLevana3Days()`, `getTchilasZmanKidushLevana7Days()`,
+  `getSofZmanKidushLevanaBetweenMoldos()` and `getSofZmanKidushLevana15Days()`. The last
+  four also take `Date` arguments for `alos` and `tzais`.
+- `Molad`: `getInstant()` and the four Kiddush Levana methods
+- `getMoladAsDate()`
+
+| Version 6                              | Version 7                                        |
+| -------------------------------------- | ------------------------------------------------ |
+| `zdt.epochMilliseconds`                | `dt.getTime()`                                   |
+| `zdt.toInstant().toString()`           | `dt.toISOString()`                               |
+| `zdt.toString()`                       | `Zmanim.formatISOWithTimeZone(tzid, dt)`         |
+| `zdt.hour`                             | format with `Intl.DateTimeFormat` and `timeZone` |
+| `Temporal.ZonedDateTime.compare(a, b)` | `a.getTime() - b.getTime()`                      |
+
+**`Zmanim.alotHaShachar72zdt()` is gone.** Use `alotHaShachar72()`, which returns a `Date`
+without the milliseconds, and an `Invalid Date` instead of `null` if there is no sunrise.
+You can pass it straight to the Kiddush Levana methods, which ignore an `Invalid Date`.
+
+`Date.toISOString()` and `Date.toJSON()` always print three digits of milliseconds, so
+`12:45:40.17Z` becomes `12:45:40.170Z`.
+
+This package no longer installs a global `Temporal`. If your code relied on that, import a
+polyfill yourself.
+
+**`GeoLocation` cannot be changed after it is created.** It has the properties `name`,
+`latitude`, `longitude`, `elevation` and `timeZone` in place of getters and setters.
+`Location` still has `getLatitude()`, `getLongitude()`, `getElevation()`,
+`getLocationName()` and `getTimeZone()`, but its setters are gone too. The JSON from
+`Location.toString()` has the new property names, so `locationName` is now `name` and
+`timeZoneId` is now `timeZone`.
+
+**`NOAACalculator` has a different API.** See
+[its upgrade notes](https://github.com/hebcal/noaa#upgrading-from-012).
+
+**Some times change slightly:**
+
+- Sunrise and sunset move by up to about 4 seconds at most latitudes, and by more than a
+  minute on some days in the polar regions. Times based on them, such as candle lighting
+  and `chatzot()`, move to match, so a displayed time is sometimes a minute different.
+- In the far north and south, a few times that used to be missing are now found, on days
+  when the sun only just reaches the angle around midnight. This can add a
+  candle-lighting or Havdalah event.
+- `visibleSunrise()` and `visibleSunset()` use a more accurate compass bearing for the
+  sun. Results change only for a horizon that varies by direction: usually by seconds, but
+  by a minute or more for a steep horizon at high latitude.
+- Times based on degrees, such as `tzeit()`, and the molad are the same.
 
 ## Usage
 
 This package exports two categories of output:
 
-- `dist/bundle.min.js`: This includes all dependencies in a single JS file. It's quite large (174KB minified), and should only be used if you aren't using a bundler.
+- `dist/bundle.min.js`: This includes all dependencies in a single JS file. It's quite large (114KB minified), and should only be used if you aren't using a bundler.
 - `dist/esm/`: This directory contains ES modules for each source file in the package. If you're using Rollup, Vite, or another bundler, you should import from here to reduce output sizes.
   - These files do not include polyfills; if you want to support older browsers, use <https://github.com/rollup/plugins/tree/master/packages/babel#babelhelpers>
   - To make tree-shaking work better, import from the most specific file possible; avoid importing from `index` or `hebcal`. Some APIs may still need to be moved to specific files. For example:
@@ -407,3 +458,7 @@ Version 5 (December 2023) added elevation support for zmanim
 and candle-lighting times, and improved ES module support.
 
 Version 6 (October 2025) removed support for CommonJS and Node.js 16.x.
+
+Version 7 replaced `Temporal` with native `Date`, adopted a new port of KosherJava's
+solar calculator, and removed support for Node.js 22.x. See
+[Upgrading from version 6](#upgrading-from-version-6).

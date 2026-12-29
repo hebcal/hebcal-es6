@@ -1,6 +1,6 @@
 {
   "name": "@hebcal/core",
-  "version": "6.17.3",
+  "version": "7.0.0",
   "author": "Michael J. Radwin (https://github.com/mjradwin)",
   "contributors": [
     "Eyal Schachter (https://github.com/Scimonster)",
@@ -38,7 +38,7 @@
   },
   "typings": "./dist/esm/index.d.ts",
   "engines": {
-    "node": ">= 22"
+    "node": ">= 24"
   },
   "repository": {
     "type": "git",
@@ -91,9 +91,8 @@
   },
   "dependencies": {
     "@hebcal/hdate": "^0.23.3",
-    "@hebcal/noaa": "^0.12.4",
-    "quick-lru": "^8.0.0",
-    "temporal-polyfill": "^1.0.9"
+    "@hebcal/noaa": "^0.50.1",
+    "quick-lru": "^8.0.0"
   },
   "overrides": {
     "rollup-plugin-visualizer": {

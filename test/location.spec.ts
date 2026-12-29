@@ -226,3 +226,26 @@ test('throws', () => {
     console.log(location);
   }).toThrow('Latitude NaN out of range [-90,90]');
 });
+
+test('getters match the GeoLocation properties', () => {
+  const loc = new Location(
+    31.78,
+    35.22,
+    true,
+    'Asia/Jerusalem',
+    'Jerusalem',
+    'IL',
+    1,
+    786
+  );
+  expect([loc.getLatitude(), loc.latitude]).toEqual([31.78, 31.78]);
+  expect([loc.getLongitude(), loc.longitude]).toEqual([35.22, 35.22]);
+  expect([loc.getElevation(), loc.elevation]).toEqual([786, 786]);
+  expect([loc.getLocationName(), loc.name]).toEqual(['Jerusalem', 'Jerusalem']);
+  expect([loc.getTimeZone(), loc.timeZone]).toEqual([
+    'Asia/Jerusalem',
+    'Asia/Jerusalem',
+  ]);
+  const unnamed = new Location(0, 0, false, 'UTC');
+  expect(unnamed.getLocationName()).toBeNull();
+});

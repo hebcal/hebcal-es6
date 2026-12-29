@@ -531,16 +531,6 @@ const EXPECTED: Record<string, ExpectedRecord> = {
   },
 };
 
-function padMillis(iso8601: string): string {
-  // Temporal.Instant.toString() drops trailing zeros in milliseconds (e.g. 170 → "17"),
-  // Pad the fractional-seconds part to 3 digits to match Java's output format.
-  return iso8601.replace(/\.(\d{1,3})Z$/, (_, ms) => `.${ms.padEnd(3, '0')}Z`);
-}
-
-function toUtcString(zdt: Temporal.ZonedDateTime): string {
-  return padMillis(zdt.toInstant().toString());
-}
-
 test('molad for years 5786 and 5787 match Java reference output', () => {
   const startYears = [5786, 5787];
 
@@ -567,30 +557,35 @@ test('molad for years 5786 and 5787 match Java reference output', () => {
       expect(dt.getMonth() + 1).toBe(exp.moladGregorianMonth);
       expect(dt.getDate()).toBe(exp.moladGregorianDay);
 
-      const zdt1 = getMoladAsDate(molad);
-      expect(toUtcString(zdt1)).toBe(exp.moladAsDate);
+      const moladDate = getMoladAsDate(molad);
+      expect(moladDate.toISOString()).toBe(exp.moladAsDate);
       const m = new Molad(year, month);
-      expect(toUtcString(m.getTchilasZmanKidushLevana3Days())).toBe(
+      expect(m.getTchilasZmanKidushLevana3Days().toISOString()).toBe(
         exp.tchilasZmanKidushLevana3Days
       );
-      expect(toUtcString(m.getTchilasZmanKidushLevana7Days())).toBe(
+      expect(m.getTchilasZmanKidushLevana7Days().toISOString()).toBe(
         exp.tchilasZmanKidushLevana7Days
       );
-      expect(toUtcString(m.getSofZmanKidushLevanaBetweenMoldos())).toBe(
+      expect(m.getSofZmanKidushLevanaBetweenMoldos().toISOString()).toBe(
         exp.sofZmanKidushLevanaBetweenMoldos
       );
-      expect(toUtcString(m.getSofZmanKidushLevana15Days())).toBe(
+      expect(m.getSofZmanKidushLevana15Days().toISOString()).toBe(
         exp.sofZmanKidushLevana15Days
       );
     }
   }
 });
 
-test('getMoladAsDate caches by molad, not by object identity', () => {
-  const zdt1 = getMoladAsDate(calculateMolad(5787, months.SIVAN));
-  const zdt2 = getMoladAsDate(calculateMolad(5787, months.SIVAN));
-  expect(zdt2).toBe(zdt1);
-  const zdt3 = getMoladAsDate(calculateMolad(5787, months.TAMUZ));
-  expect(zdt3).not.toBe(zdt1);
-  expect(Temporal.Instant.compare(zdt3.toInstant(), zdt1.toInstant())).toBe(1);
+test('each call returns a new Date, so changing one does not affect others', () => {
+  const m = new Molad(5787, months.SIVAN);
+  const expected = '2027-06-04T13:14:36.837Z';
+  m.getInstant().setTime(0);
+  getMoladAsDate(calculateMolad(5787, months.SIVAN)).setTime(0);
+  expect(m.getInstant().toISOString()).toBe(expected);
+  expect(getMoladAsDate(calculateMolad(5787, months.SIVAN)).toISOString()).toBe(
+    expected
+  );
+  expect(m.getTchilasZmanKidushLevana3Days().toISOString()).toBe(
+    '2027-06-07T13:14:36.837Z'
+  );
 });
