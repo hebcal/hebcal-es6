@@ -27,12 +27,7 @@ import {Event} from './event.js';
 import {Sedra, getSedra} from './sedra.js';
 import {hallel} from './hallel.js';
 import {eruvTavshilin} from './eruvTavshilin.js';
-import {
-  getHolidaysForYear_,
-  getHolidaysForYearArray,
-  getHolidaysOnDate,
-  HolidayYearMap,
-} from './holidays.js';
+import {getHolidaysForYearArray, getHolidaysOnDate} from './holidays.js';
 import {HolidayEvent} from './HolidayEvent.js';
 import {reformatTimeStr} from './reformatTimeStr.js';
 import {TachanunResult, tachanun} from './tachanun.js';
@@ -158,30 +153,6 @@ export class HebrewCalendar {
    */
   static getYahrzeit(hyear: number, gdate: Date | HDate): HDate | undefined {
     return yahrzeit(hyear, gdate);
-  }
-
-  /**
-   * Lower-level holidays interface, which returns a `Map` of `Event`s indexed by
-   * `HDate.toString()`. These events are not filtered by Israel vs. Diaspora
-   * holiday scheme; use {@link Event.observedIn} to do that.
-   *
-   * Includes Rosh Chodesh, fasts, Yom Kippur Katan, Special Shabbatot, etc.,
-   * but does not generate candle-lighting times, Torah readings, or Omer days.
-   * The result is cached in an internal LRU.
-   * @example
-   * import {HebrewCalendar} from '@hebcal/core';
-   * const map = HebrewCalendar.getHolidaysForYear(5784);
-   * for (const [hdStr, events] of map.entries()) {
-   *   for (const ev of events) {
-   *     console.log(hdStr, ev.getDesc());
-   *   }
-   * }
-   * @param year Hebrew year
-   * @deprecated Use {@link getHolidaysForYearArray} for a whole year, or
-   * {@link getHolidaysOnDate} to look up a single date
-   */
-  static getHolidaysForYear(year: number): HolidayYearMap {
-    return getHolidaysForYear_(year);
   }
 
   /**

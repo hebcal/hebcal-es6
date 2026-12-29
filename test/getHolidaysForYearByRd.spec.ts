@@ -1,7 +1,6 @@
 import {expect, test} from 'vitest';
 import {HDate, hebrew2abs, months} from '@hebcal/hdate';
 import {
-  getHolidaysForYear_,
   getHolidaysForYearArray,
   getHolidaysForYearByRd,
   getHolidaysOnDate,
@@ -16,18 +15,9 @@ const years = [
 ];
 for (let y = 5740; y < 5800; y++) years.push(y);
 
-test('string map is the R.D. map with converted keys, in the same order', () => {
+test('each R.D. key matches the date of its events', () => {
   for (const year of years) {
-    const rdMap = getHolidaysForYearByRd(year);
-    const strMap = getHolidaysForYear_(year);
-    expect(strMap.size).toBe(rdMap.size);
-    const rdEntries = [...rdMap.entries()];
-    const strEntries = [...strMap.entries()];
-    for (let i = 0; i < rdEntries.length; i++) {
-      const [rd, events] = rdEntries[i];
-      const [str, events2] = strEntries[i];
-      expect(str).toBe(new HDate(rd).toString());
-      expect(events2).toBe(events);
+    for (const [rd, events] of getHolidaysForYearByRd(year)) {
       for (const ev of events) {
         expect(ev.getDate().abs()).toBe(rd);
       }
@@ -35,18 +25,18 @@ test('string map is the R.D. map with converted keys, in the same order', () => 
   }
 });
 
-test('getHolidaysForYear_ caches its string map', () => {
-  expect(getHolidaysForYear_(5786)).toBe(getHolidaysForYear_(5786));
+test('getHolidaysForYearByRd caches its map', () => {
+  expect(getHolidaysForYearByRd(5786)).toBe(getHolidaysForYearByRd(5786));
 });
 
 /** getHolidaysForYearArray as implemented before the R.D. map */
 function oldHolidaysForYearArray(year: number, il: boolean): HolidayEvent[] {
-  const yearMap = getHolidaysForYear_(year);
+  const yearMap = getHolidaysForYearByRd(year);
   const startAbs = hebrew2abs(year, months.TISHREI, 1);
   const endAbs = hebrew2abs(year + 1, months.TISHREI, 1) - 1;
   const events: HolidayEvent[] = [];
   for (let absDt = startAbs; absDt <= endAbs; absDt++) {
-    const holidays = yearMap.get(new HDate(absDt).toString());
+    const holidays = yearMap.get(absDt);
     if (holidays) {
       events.push(...holidays.filter(ev => ev.observedIn(il)));
     }
@@ -71,8 +61,8 @@ test('getHolidaysOnDate gives the same answer for every argument type', () => {
   for (const il of [undefined, false, true]) {
     for (let abs = start; abs < end; abs++) {
       const hd = new HDate(abs);
-      const expected = getHolidaysForYear_(hd.getFullYear())
-        .get(hd.toString())
+      const expected = getHolidaysForYearByRd(hd.getFullYear())
+        .get(abs)
         ?.filter(ev => il === undefined || ev.observedIn(il));
       expect(getHolidaysOnDate(abs, il)).toEqual(expected);
       expect(getHolidaysOnDate(hd, il)).toEqual(expected);

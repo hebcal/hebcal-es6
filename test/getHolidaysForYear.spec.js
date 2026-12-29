@@ -1,6 +1,6 @@
 import {expect, test} from 'vitest';
-import {getHolidaysForYear_, getHolidaysForYearArray} from '../src/holidays';
-import {isoDateString} from '@hebcal/hdate';
+import {getHolidaysForYearByRd, getHolidaysForYearArray} from '../src/holidays';
+import {HDate, isoDateString} from '@hebcal/hdate';
 
 // eslint-disable-next-line require-jsdoc
 function eventDateDesc(ev) {
@@ -220,18 +220,18 @@ test('getHolidaysForYearArray-5720-il', () => {
   expect(events).toEqual(expected);
 });
 
-test('getHolidaysForYear-ce', () => {
-  const map = getHolidaysForYear_(5888);
-  const rh = map.get('1 Tishrei 5888').map(eventDateDesc)[0];
-  const pesach = map.get('15 Nisan 5888').map(eventDateDesc)[0];
+test('getHolidaysForYearByRd-ce', () => {
+  const map = getHolidaysForYearByRd(5888);
+  const rh = map.get(new HDate(1, 'Tishrei', 5888).abs()).map(eventDateDesc)[0];
+  const pesach = map.get(new HDate(15, 'Nisan', 5888).abs()).map(eventDateDesc)[0];
   expect(rh).toEqual({date: '2127-09-08', desc: 'Rosh Hashana 5888'});
   expect(pesach).toEqual({date: '2128-04-15', desc: 'Pesach I'});
 });
 
-test('getHolidaysForYear-bce', () => {
-  const map = getHolidaysForYear_(3737);
-  const rh = map.get('1 Tishrei 3737').map(eventDateDesc)[0];
-  const pesach = map.get('15 Nisan 3737').map(eventDateDesc)[0];
+test('getHolidaysForYearByRd-bce', () => {
+  const map = getHolidaysForYearByRd(3737);
+  const rh = map.get(new HDate(1, 'Tishrei', 3737).abs()).map(eventDateDesc)[0];
+  const pesach = map.get(new HDate(15, 'Nisan', 3737).abs()).map(eventDateDesc)[0];
   expect(rh).toEqual({date: '-000024-09-11', desc: 'Rosh Hashana 3737'});
   expect(pesach).toEqual({date: '-000023-03-22', desc: 'Pesach I'});
 });
@@ -282,9 +282,9 @@ test('Birkat Hachamah', () => {
   expect(ev2.getDate().toString()).toBe('29 Adar II 5993');
 });
 
-test('getHolidaysForYear-throw', () => {
+test('getHolidaysForYearByRd-throw', () => {
   expect(() => {
-    getHolidaysForYear_(-1);
+    getHolidaysForYearByRd(-1);
   }).toThrow('Hebrew year -1 out of range 1-32658');
 });
 

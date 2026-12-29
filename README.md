@@ -414,21 +414,22 @@ polyfill yourself.
   by a minute or more for a steep horizon at high latitude.
 - Times based on degrees, such as `tzeit()`, and the molad are the same.
 
+**`HebrewCalendar.getHolidaysForYear()` is gone**, along with the `HolidayYearMap` type.
+It returned a `Map` keyed by `HDate.toString()`. To look up one date, use
+`getHolidaysOnDate(hd)`, which also returns the events of both schedules when you omit
+`il`. For a whole year, use `getHolidaysForYearArray(year, il)`, which returns one
+schedule in date order.
+
 ### `HebrewCalendar` is deprecated
 
 It still works in version 7. Replace each static method with the function of the same
 name, imported from `@hebcal/core`. These are the exceptions:
 
-| Deprecated                                  | Use instead                                          |
-| ------------------------------------------- | ---------------------------------------------------- |
-| `HebrewCalendar.getYahrzeit()`              | `yahrzeit()` from `@hebcal/hdate`                    |
-| `HebrewCalendar.getBirthdayOrAnniversary()` | `birthdayOrAnniversary()` from `@hebcal/hdate`       |
-| `HebrewCalendar.getHolidaysForYear()`       | `getHolidaysForYearArray()` or `getHolidaysOnDate()` |
-| `HebrewCalendar.version()`                  | `version`, which is a string and not a function      |
-
-`getHolidaysForYear()` returned a `Map` of both schedules, including a few days of the
-adjacent years. `getHolidaysForYearArray(year, il)` returns one schedule, in date order,
-for that Hebrew year only.
+| Deprecated                                  | Use instead                                     |
+| ------------------------------------------- | ----------------------------------------------- |
+| `HebrewCalendar.getYahrzeit()`              | `yahrzeit()` from `@hebcal/hdate`               |
+| `HebrewCalendar.getBirthdayOrAnniversary()` | `birthdayOrAnniversary()` from `@hebcal/hdate`  |
+| `HebrewCalendar.version()`                  | `version`, which is a string and not a function |
 
 ## Usage
 

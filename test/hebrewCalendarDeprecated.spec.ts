@@ -8,7 +8,6 @@ const replacements: Record<string, unknown> = {
   calendar: core.calendar,
   getBirthdayOrAnniversary: hdate.birthdayOrAnniversary,
   getYahrzeit: hdate.yahrzeit,
-  getHolidaysForYear: core.getHolidaysForYearArray,
   getHolidaysForYearArray: core.getHolidaysForYearArray,
   getHolidaysOnDate: core.getHolidaysOnDate,
   eruvTavshilin: core.eruvTavshilin,

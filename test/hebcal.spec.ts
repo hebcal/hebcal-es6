@@ -1066,19 +1066,6 @@ test('getYahrzeit', () => {
   expect(hd2).toBeUndefined();
 });
 
-test('getHolidayForYear', () => {
-  const holidays = HebrewCalendar.getHolidaysForYear(5781);
-  expect(holidays).toBeInstanceOf(Map);
-  let found = false;
-  for (const value of holidays.values()) {
-    if (value[0].getDesc() === 'Tu BiShvat') {
-      found = true;
-      break;
-    }
-  }
-  expect(found).toBe(true);
-});
-
 test('getHolidaysForYearArray', () => {
   const holidays = HebrewCalendar.getHolidaysForYearArray(5781, false);
   expect(Array.isArray(holidays)).toBe(true);

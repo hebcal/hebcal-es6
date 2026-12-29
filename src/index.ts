@@ -49,11 +49,7 @@ export {
   RoshChodeshEvent,
   RoshHashanaEvent,
 } from './HolidayEvent.js';
-export {
-  type HolidayYearMap,
-  getHolidaysForYearArray,
-  getHolidaysOnDate,
-} from './holidays.js';
+export {getHolidaysForYearArray, getHolidaysOnDate} from './holidays.js';
 export {calendar} from './calendar.js';
 export {reformatTimeStr} from './reformatTimeStr.js';
 export {MevarchimChodeshEvent} from './MevarchimChodeshEvent.js';
