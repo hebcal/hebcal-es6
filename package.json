@@ -1,6 +1,6 @@
 {
   "name": "@hebcal/core",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "author": "Michael J. Radwin (https://github.com/mjradwin)",
   "contributors": [
     "Eyal Schachter (https://github.com/Scimonster)",
@@ -38,7 +38,7 @@
   },
   "typings": "./dist/esm/index.d.ts",
   "engines": {
-    "node": ">= 24"
+    "node": ">= 22"
   },
   "repository": {
     "type": "git",

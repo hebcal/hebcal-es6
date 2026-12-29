@@ -361,7 +361,7 @@ the Kiddush Levana methods of `Zmanim` return `null` instead.
 ## Upgrading from version 6
 
 Version 7 calculates solar times with `@hebcal/noaa` 0.50, a new port of KosherJava's
-calculator, and no longer uses `Temporal`. It requires Node.js 24 or later.
+calculator, and no longer uses `Temporal`. It requires Node.js 22 or later.
 
 **Methods that returned a `Temporal.ZonedDateTime` now return a `Date`.** Their names are
 the same, and those that could return `null` still do:
@@ -532,6 +532,6 @@ and candle-lighting times, and improved ES module support.
 
 Version 6 (October 2025) removed support for CommonJS and Node.js 16.x.
 
-Version 7 replaced `Temporal` with native `Date`, adopted a new port of KosherJava's
-solar calculator, and removed support for Node.js 22.x. See
+Version 7 replaced `Temporal` with native `Date` and adopted a new port of KosherJava's
+solar calculator. See
 [Upgrading from version 6](#upgrading-from-version-6).
