@@ -15,10 +15,6 @@ test('getDesc', () => {
   expect(ev.getDesc()).toBe('Foo Bar');
 });
 
-test('getFlags', () => {
-  expect(ev.getFlags()).toBe(flags.USER_EVENT | flags.CHUL_ONLY);
-});
-
 test('hasFlag', () => {
   expect(ev.hasFlag('USER_EVENT')).toBe(true);
   expect(ev.hasFlag('CHUL_ONLY')).toBe(true);

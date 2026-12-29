@@ -184,15 +184,6 @@ export class Event {
     return this.desc;
   }
   /**
-   * Bitmask of optional event flags. See {@link flags}
-   * @deprecated Use {@link Event.hasFlag} to test for a flag, or
-   * {@link Event.flagNames} to list them. Code that genuinely needs the
-   * raw bitmask can read {@link Event.mask}.
-   */
-  getFlags(): number {
-    return this.mask;
-  }
-  /**
    * Does this event have the given flag?
    *
    * A readable alternative to testing the bitmask with `&`.

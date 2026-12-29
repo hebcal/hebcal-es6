@@ -49,3 +49,33 @@ test('getStartAndEnd-throw', () => {
     getStartAndEnd({year: 0, isHebrewYear: true});
   }).toThrow('Invalid Hebrew year 0');
 });
+
+test('getStartAndEnd-gregorian-month', () => {
+  const april = [
+    new HDate(new Date(2026, 3, 1)).abs(),
+    new HDate(new Date(2026, 3, 30)).abs(),
+  ];
+  expect(getStartAndEnd({year: 2026, month: 4})).toEqual(april);
+  expect(getStartAndEnd({year: 2026, month: '4'})).toEqual(april);
+  expect(getStartAndEnd({year: 2026, month: '04'})).toEqual(april);
+  expect(getStartAndEnd({year: 2026, month: undefined})).toEqual(
+    getStartAndEnd({year: 2026})
+  );
+});
+
+test.each(['April', '', '4x', '0', '13', 0, 13, -1, 1.5, Number.NaN])(
+  'getStartAndEnd throws for Gregorian month %j',
+  month => {
+    expect(() => getStartAndEnd({year: 2026, month})).toThrow(
+      `Invalid Gregorian month: ${month}`
+    );
+  }
+);
+
+test('getStartAndEnd throws for an out-of-range Hebrew month', () => {
+  for (const month of [0, '0', -1, 14]) {
+    expect(() => getStartAndEnd({year: 5786, isHebrewYear: true, month})).toThrow(
+      `Invalid Hebrew month: ${month}`
+    );
+  }
+});

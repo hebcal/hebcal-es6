@@ -61,16 +61,28 @@ export function getStartAndEnd(options: CalOptions): number[] {
   }
 }
 
+/**
+ * Month number from `options.month`, or `NaN` if it wasn't specified
+ */
 function getMonth(options: CalOptions): number {
-  if (options.month) {
-    if (options.isHebrewYear) {
-      return HDate.monthNum(options.month);
-    }
-    if (typeof options.month === 'number') {
-      return options.month;
-    }
+  const month = options.month;
+  if (month === undefined || month === null) {
+    return Number.NaN;
   }
-  return Number.NaN;
+  const isHebrewYear = Boolean(options.isHebrewYear);
+  const num = isHebrewYear ? HDate.monthNum(month) : gregMonthNum(month);
+  if (!Number.isInteger(num) || num < 1 || num > (isHebrewYear ? 13 : 12)) {
+    const type = isHebrewYear ? 'Hebrew' : 'Gregorian';
+    throw new RangeError(`Invalid ${type} month: ${month}`);
+  }
+  return num;
+}
+
+function gregMonthNum(month: number | string): number {
+  if (typeof month === 'string') {
+    return /^\d+$/.test(month) ? Number(month) : Number.NaN;
+  }
+  return month;
 }
 
 function startEndGregorian(

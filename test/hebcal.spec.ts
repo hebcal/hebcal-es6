@@ -176,7 +176,7 @@ test('multi-year', () => {
 });
 
 test('ashkenazi', () => {
-  const options: CalOptions = {year: 2020, month: 4, ashkenazi: true};
+  const options: CalOptions = {year: 2020, month: 4, locale: 'ashkenazi'};
   const ev = calendar(options)[0];
   expect(ev.render('ashkenazi')).toBe('Shabbos HaGadol');
 });

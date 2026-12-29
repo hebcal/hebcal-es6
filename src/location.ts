@@ -24,23 +24,6 @@ import QuickLRU from 'quick-lru';
 
 const classicCities = new Map<string, Location>();
 
-// Zip-Codes.com TimeZone IDs
-const ZIPCODES_TZ_MAP: Readonly<Record<string, string>> = {
-  '0': 'UTC',
-  '4': 'America/Puerto_Rico', // Atlantic (GMT -04:00)
-  '5': 'America/New_York', //    Eastern  (GMT -05:00)
-  '6': 'America/Chicago', //     Central  (GMT -06:00)
-  '7': 'America/Denver', //      Mountain (GMT -07:00)
-  '8': 'America/Los_Angeles', // Pacific  (GMT -08:00)
-  '9': 'America/Anchorage', //   Alaska   (GMT -09:00)
-  '10': 'Pacific/Honolulu', //   Hawaii-Aleutian Islands (GMT -10:00)
-  '11': 'Pacific/Pago_Pago', //  American Samoa (GMT -11:00)
-  '13': 'Pacific/Funafuti', //   Marshall Islands (GMT +12:00)
-  '14': 'Pacific/Guam', //       Guam     (GMT +10:00)
-  '15': 'Pacific/Palau', //      Palau    (GMT +9:00)
-  '16': 'Pacific/Chuuk', //      Micronesia (GMT +11:00)
-};
-
 const timeFormatCache = new QuickLRU<string, Intl.DateTimeFormat>({
   maxSize: 120,
 });
@@ -190,16 +173,6 @@ export class Location extends GeoLocation {
     return this.elevation;
   }
 
-  /** Alias for {@link getName}. */
-  getLocationName(): string | null {
-    return this.name;
-  }
-
-  /** Alias for {@link getTzid}. */
-  getTimeZone(): string {
-    return this.timeZone;
-  }
-
   /**
    * Returns `true` if this location is in Israel (uses the Israeli holiday
    * and Torah-reading schedule), `false` for the Diaspora.
@@ -328,73 +301,6 @@ export class Location extends GeoLocation {
    */
   override toString(): string {
     return JSON.stringify(this);
-  }
-
-  /**
-   * Converts a legacy Hebcal-style timezone (a numeric GMT offset plus a
-   * coarse DST region) to a standard IANA/Olson timezone ID.
-   *
-   * This exists to migrate data from older Hebcal versions that stored
-   * timezones as GMT offset + DST scheme rather than as a full tzid.
-   * @example
-   * Location.legacyTzToTzid(2, 'israel'); // 'Asia/Jerusalem'
-   * Location.legacyTzToTzid(0, 'eu');     // 'Europe/London'
-   * Location.legacyTzToTzid(0, 'none');   // 'UTC'
-   * Location.legacyTzToTzid(-5, 'none');  // 'Etc/GMT-5'
-   * @param tz integer, GMT offset in hours
-   * @param dst 'none', 'eu', 'usa', or 'israel'
-   */
-  static legacyTzToTzid(tz: number, dst: string): string | undefined {
-    tz = +tz;
-    if (dst === 'none') {
-      if (tz === 0) {
-        return 'UTC';
-      }
-      const plus = tz > 0 ? '+' : '';
-      return `Etc/GMT${plus}${tz}`;
-    }
-    if (tz === 2 && dst === 'israel') {
-      return 'Asia/Jerusalem';
-    }
-    if (dst === 'eu') {
-      switch (tz) {
-        case -2:
-          return 'Atlantic/Cape_Verde';
-        case -1:
-          return 'Atlantic/Azores';
-        case 0:
-          return 'Europe/London';
-        case 1:
-          return 'Europe/Paris';
-        case 2:
-          return 'Europe/Athens';
-        default:
-          break;
-      }
-    }
-    if (dst === 'usa') {
-      return ZIPCODES_TZ_MAP[String(tz * -1)];
-    }
-    return undefined;
-  }
-
-  /**
-   * Converts timezone info from Zip-Codes.com to a standard Olson tzid.
-   * @example
-   * Location.getUsaTzid('AZ', 7, 'Y') // 'America/Denver'
-   * @param state two-letter all-caps US state abbreviation like 'CA'
-   * @param tz positive number, 5=America/New_York, 8=America/Los_Angeles
-   * @param dst single char 'Y' or 'N'
-   */
-  static getUsaTzid(state: string, tz: number, dst: string): string {
-    tz = +tz;
-    if (tz === 10 && state === 'AK') {
-      return 'America/Adak';
-    }
-    if (tz === 7 && state === 'AZ') {
-      return dst === 'Y' ? 'America/Denver' : 'America/Phoenix';
-    }
-    return ZIPCODES_TZ_MAP[tz];
   }
 
   /**

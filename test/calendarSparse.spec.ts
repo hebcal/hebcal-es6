@@ -43,7 +43,7 @@ const variants: Record<string, CalOptions> = {
   },
   userMask: {mask: flags.ROSH_CHODESH | flags.SHABBAT_MEVARCHIM},
   hebrewLocale: {locale: 'he', shabbatMevarchim: true},
-  ashkenazi: {ashkenazi: true},
+  ashkenazi: {locale: 'ashkenazi'},
   emptyDailyLearning: {dailyLearning: {}},
   locationNoCandles: {
     location: Location.lookup('Jerusalem'),
