@@ -468,10 +468,11 @@ If you load `dist/bundle.js` or `dist/bundle.min.js` with a `<script>` tag,
   depending on the other options.
 - a negative `numYears`. This also used to return an empty array or throw an unclear error.
 
-**Holiday events are read-only.** They are cached and shared, so a change such as
-`ev.memo = '...'` used to show up in later calls too. Now it throws a `TypeError`. This
-applies to holidays from `calendar()`, `getHolidaysOnDate()` and
-`getHolidaysForYearArray()`. To change `memo`, `emoji` or `alarm`, make a copy:
+**`memo`, `emoji` and `alarm` are `readonly` on `HolidayEvent`.** Holiday events are
+cached and shared, so a change such as `ev.memo = '...'` shows up in later calls too.
+TypeScript now reports it as an error; nothing is enforced at runtime. A subclass that set
+these fields in its constructor should pass them to `super()` in `attrs`. To change one of
+these events, make a copy:
 
 ```javascript
 const copy = Object.assign(Object.create(Object.getPrototypeOf(ev)), ev, {

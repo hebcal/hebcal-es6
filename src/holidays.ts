@@ -51,7 +51,7 @@ import {
  * Diaspora and any Israel-only events). Pass `true` or `false` to filter
  * to a single schedule.
  *
- * The events are cached and shared between callers, so they are frozen.
+ * The events are cached and shared between callers, so don't modify them.
  * @example
  * import {getHolidaysOnDate, HDate, months} from '@hebcal/core';
  * const events = getHolidaysOnDate(new HDate(15, months.NISAN, 5784), false);
@@ -531,9 +531,6 @@ function makeYearEntry(year: number): YearEntry {
 
   for (const arr of map.values()) {
     arr.sort((a, b) => untimedTimeOfDay(a) - untimedTimeOfDay(b));
-    // shared between callers (the freeze is shallow, so HDate can still
-    // cache its R.D. day number)
-    arr.forEach(Object.freeze);
   }
 
   const entry: YearEntry = {
@@ -583,7 +580,7 @@ function getBirkatHaChama(year: number): number | undefined {
  * but does not generate candle-lighting times, Torah readings, or Omer days.
  * Use {@link calendar} for those.
  *
- * The events are cached and shared between callers, so they are frozen.
+ * The events are cached and shared between callers, so don't modify them.
  * @example
  * import {getHolidaysForYearArray} from '@hebcal/core';
  * const events = getHolidaysForYearArray(5784, false);

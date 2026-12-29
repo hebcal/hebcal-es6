@@ -22,8 +22,8 @@ import './locale.js'; // Adds Hebrew and Ashkenazic translations
  *
  * Holiday events are cached and shared between callers, so those returned by
  * {@link calendar}, {@link getHolidaysOnDate} and
- * {@link getHolidaysForYearArray} are frozen: assigning to a property such as
- * `memo` throws a `TypeError`.
+ * {@link getHolidaysForYearArray} should not be modified: a change would show
+ * up in later calls too. This is not enforced at runtime.
  */
 export class HolidayEvent extends Event {
   declare readonly emoji?: string;
