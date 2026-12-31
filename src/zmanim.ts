@@ -1272,6 +1272,9 @@ export class Zmanim {
    * If the given date is the same Gregorian day after sunset
    * (for example `2024-09-22T20:07`), this function would return a
    * Hebrew date of `20th of Elul, 5784`.
+   *
+   * `date` is a moment in time. Its calendar day is taken from the location's
+   * time zone, not from the time zone of the process.
    * @example
    * import {GeoLocation, Zmanim, HDate} from '@hebcal/core';
    * const latitude = 48.85341;
@@ -1288,9 +1291,10 @@ export class Zmanim {
     date: Date,
     useElevation: boolean
   ): HDate {
-    const zmanim = new Zmanim(gloc, date, useElevation);
-    const sunset = zmanim.sunset();
-    let hd = new HDate(date);
+    // The calendar date at the location, as an R.D. day number (1970-01-01 is 719163)
+    const local = date.getTime() + gloc.getTimeZoneOffset(date);
+    let hd = new HDate(719163 + Math.floor(local / 86400000));
+    const sunset = new Zmanim(gloc, hd, useElevation).sunset();
     const sunsetMillis = sunset.getTime();
     if (Number.isNaN(sunsetMillis)) {
       return hd;

@@ -35,6 +35,19 @@ describe.each(['UTC', 'America/New_York', 'Asia/Jerusalem', 'Pacific/Apia'])(
       }
     });
 
+    test('makeSunsetAwareHDate uses the date at the location', () => {
+      vi.stubEnv('TZ', tz);
+      for (const [loc, iso, expected] of [
+        // Friday 8:15pm in New York, before sunset
+        [newYork, '2024-06-15T00:15:00Z', '8 Sivan 5784'],
+        // Saturday 9am in Kiritimati
+        [kiritimati, '2024-06-14T19:00:00Z', '9 Sivan 5784'],
+      ] as const) {
+        const hd = Zmanim.makeSunsetAwareHDate(loc, new Date(iso), false);
+        expect(hd.toString()).toBe(expected);
+      }
+    });
+
     test.each([
       [
         'Apia',
