@@ -36,6 +36,8 @@ const NONE: TachanunResult = {
  * Yom Ha'atzmaut, and Yom Yerushalayim.
  *
  * Tachanun is not said at Mincha on days before it is not said at Shacharit.
+ * The exceptions are the days before Erev Rosh Hashanah, Erev Yom Kippur
+ * and Pesach Sheini, when it is still said at Mincha.
  *
  * Tachanun is not said at Shacharit on Shabbat, but is at Mincha, usually.
  */
@@ -133,7 +135,7 @@ function tachanunYear(year: number, il: boolean): TachanunYear {
     year >= 5727 ? new HDate(28, months.IYYAR, year) : []
   );
   const yesPrev: readonly HDate[] = [
-    new HDate(29, months.ELUL, year - 1), // Erev Rosh Hashanah
+    new HDate(29, months.ELUL, year), // Erev Rosh Hashanah
     new HDate(9, months.TISHREI, year), // Erev Yom Kippur
     new HDate(14, months.IYYAR, year), // Pesach Sheini
   ];

@@ -394,7 +394,7 @@ test('tachanun', () => {
     [738419, {shacharit: true, mincha: true, allCongs: true}],
     [738420, {shacharit: true, mincha: true, allCongs: true}],
     [738421, {shacharit: true, mincha: false, allCongs: true}],
-    [738422, {shacharit: false, mincha: false, allCongs: false}], // 28 Elul isn't Erev RH
+    [738422, {shacharit: false, mincha: true, allCongs: true}], // 28 Elul, Shabbat before Erev RH
     [738423, {shacharit: false, mincha: false, allCongs: false}],
   ];
   for (let i = 0; i < actual.length; i++) {
@@ -421,4 +421,28 @@ test('tachanun-chanukah-eight-days', () => {
     expect(tachanun(dayAfter, false)).toEqual(expected);
     expect(tachanun(dayAfter, true)).toEqual(expected);
   }
+});
+
+test('tachanun-mincha-before-erev-rosh-hashana', () => {
+  // Mishnah Berurah 131:33: Tachanun is still said at Mincha on the day
+  // before Erev Rosh Hashana, as it is on the day before Erev Yom Kippur
+  const none = {shacharit: false, mincha: false, allCongs: false};
+  const all = {shacharit: true, mincha: true, allCongs: true};
+  // 28 Elul is a Tuesday in 5784, a Sunday in 5785 and a Thursday in 5786
+  for (const [year, dow] of [
+    [5784, 2],
+    [5785, 0],
+    [5786, 4],
+  ]) {
+    const hd = new HDate(28, months.ELUL, year);
+    expect(hd.getDay()).toBe(dow);
+    expect(tachanun(hd, false)).toEqual(all);
+    expect(tachanun(hd, true)).toEqual(all);
+    expect(tachanun(hd.next(), false)).toEqual(none);
+  }
+  // On Shabbat (28 Elul 5782), Tzidkatcha at Mincha as usual
+  const shabbat = new HDate(28, months.ELUL, 5782);
+  expect(shabbat.getDay()).toBe(6);
+  expect(tachanun(shabbat, false)).toEqual({...all, shacharit: false});
+  expect(tachanun(shabbat, true)).toEqual({...all, shacharit: false});
 });
