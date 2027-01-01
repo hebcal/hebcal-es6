@@ -113,3 +113,8 @@ For tree-shaking, prefer deep imports: `import {getHolidaysOnDate} from '@hebcal
 - A `Date` has no time zone. To read an hour or find midnight, use the location's zone
   (`location.getTimeZoneOffset()`, `NOAACalculator.getStartOfDay()`), never local
   getters or setters, which use the process's zone.
+
+## Merging pull requests
+
+- **Single commit:** rebase and merge (`merge_method=rebase`), not squash.
+- **Multiple commits:** squash merge is fine.
