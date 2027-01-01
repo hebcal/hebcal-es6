@@ -39,7 +39,9 @@ export class MevarchimChodeshEvent extends Event {
    * @param [locale] Optional locale name (defaults to empty locale)
    */
   override render(locale?: string): string {
-    const monthName0 = Locale.gettext(this.monthName, locale);
+    // this.monthName is already in options.locale, so translate from desc
+    const name = this.getDesc().substring(mevarchimChodeshStr.length + 1);
+    const monthName0 = Locale.gettext(name, locale);
     const monthName = smartApostrophe(monthName0);
     return `${Locale.gettext(mevarchimChodeshStr, locale)} ${monthName}`;
   }

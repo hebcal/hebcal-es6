@@ -530,6 +530,15 @@ test('shabbat-mevarchim', () => {
   expect((ev as Event).getDate().toString()).toBe('29 Iyyar 5780');
 });
 
+test('shabbat-mevarchim renders in the requested locale', () => {
+  const hd = new HDate(26, months.KISLEV, 5781);
+  const options = {start: hd, end: hd, shabbatMevarchim: true};
+  const [ev] = calendar({...options, locale: 'ashkenazi'});
+  expect(ev.render('he-x-NoNikud')).toBe('שבת מברכים חודש טבת');
+  const [ev2] = calendar({...options, locale: 'he'});
+  expect(ev2.render('en')).toBe('Shabbat Mevarchim Chodesh Tevet');
+});
+
 test('shabbat order: parsha, molad, mevarchim, then holidays', () => {
   const hd = new HDate(26, months.KISLEV, 5781);
   const events = calendar({
